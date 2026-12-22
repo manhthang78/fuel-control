@@ -307,8 +307,42 @@
 
 <script>
   // DÁN ĐÚNG URL WEB APP /exec CỦA BẠN VÀO DÒNG DƯỚI ĐÂY
-  const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx-mYaGCc9Ki2l33CaOgoLzOfvH78E1zbvCCXdDz_3kuHh620cP1t-hTbb8-GNtTv5uUA/exec";
+  const GAS_WEBAPP_URL = "https://script.google.com/macros/s/DAN_DAY_DU_MA_WEB_APP_CUA_BAN/exec";
   const GAS_API_TOKEN  = "HHIT_FUEL_2026";
+
+  // Diễn giải chi tiết các bước chạy ngầm theo tên lệnh và thời gian trôi qua
+  const ACTION_PROGRESS_STEPS = {
+    sync: [
+      { sec: 0,  text: "Đang kết nối tới Google Apps Script & kiểm tra phiên iGas..." },
+      { sec: 3,  text: "Đang tải lịch sử bơm (GetOrderHistory) & phiếu yêu cầu (GetOrderCards) từ iGas..." },
+      { sec: 8,  text: "Đang lọc chống trùng cột D (iGas_His) & cột B (iGas_Order)..." },
+      { sec: 14, text: "Đang đẩy các lượt bơm mới (từ 22/12/2026) sang AppSheet Trụ 1 & Trụ 2..." },
+      { sec: 25, text: "Dữ liệu lớn — đang hoàn tất ghi bảng tính và đồng bộ AppSheet..." }
+    ],
+    push_his: [
+      { sec: 0,  text: "Đang kết nối tới Google Sheet & đọc dữ liệu iGas_His..." },
+      { sec: 3,  text: "Đang lọc các lượt bơm từ 22/12/2026 & đối chiếu chống trùng..." },
+      { sec: 8,  text: "Đang phân tách Trụ 1 / Trụ 2 theo thứ tự từ dưới lên..." },
+      { sec: 15, text: "Đang gửi từng lô dữ liệu qua API AppSheet (vui lòng giữ nguyên trang)..." },
+      { sec: 35, text: "AppSheet đang xử lý hàng đợi nhiều dòng — hệ thống vẫn đang chạy bình thường..." }
+    ],
+    create_slips_range: [
+      { sec: 0,  text: "Đang tổng hợp số liệu từ iGas_Order & iGas_His theo khoảng ngày..." },
+      { sec: 3,  text: "Đang tách nhóm Khai thác (Ops) & Bảo dưỡng/Vật tư (AM), dồn trang 27 dòng..." },
+      { sec: 7,  text: "Đang khởi tạo các tab phiếu yêu cầu & định dạng trang in A4..." }
+    ],
+    export_all_slips_cleanup: [
+      { sec: 0,  text: "Đang quét toàn bộ các tab phiếu YC... và YCAM... trên Google Sheet..." },
+      { sec: 3,  text: "Đang gộp tất cả các phiếu vào chung 1 workbook Excel (.xlsx)..." },
+      { sec: 8,  text: "Đang nén file tải về & dọn dẹp các tab phiếu cũ để giải phóng dung lượng..." }
+    ],
+    default: [
+      { sec: 0,  text: "Đang gửi yêu cầu tới máy chủ..." },
+      { sec: 4,  text: "Máy chủ đang xử lý dữ liệu..." }
+    ]
+  };
+
+  let activeProgressTimer = null;
 
   window.addEventListener("DOMContentLoaded", () => {
     const today = new Date();
@@ -320,11 +354,12 @@
   // Lắng nghe kết quả trả về từ Extension IFS Cloud trên trình duyệt
   window.addEventListener("message", (event) => {
     if (event.source !== window || !event.data || event.data.type !== "HHIT_IFS_SYNC_RESULT") return;
+    stopLiveProgress();
     setAllButtonsDisabled(false);
     const res = event.data.result;
     if (res && res.success) {
       appendLog("✅ " + (res.message || "Đồng bộ Inv_Trans hoàn tất!"), "ok");
-      callApi("status", {}, true); // Cập nhật lại số đếm Inv_Trans trên góc phải
+      callApi("status", {}, true);
     } else {
       appendLog("❌ Lỗi đồng bộ IFS (Inv_Trans): " + (res?.message || "Hãy mở/tải lại tab IFS Cloud trên trình duyệt rồi thử lại."), "err");
     }
@@ -332,17 +367,64 @@
 
   function triggerIfsSync() {
     setAllButtonsDisabled(true);
-    appendLog("🔄 Đang gửi yêu cầu đồng bộ Inv_Trans tới Extension IFS Cloud trên trình duyệt...", "info");
+    startLiveProgress("ifs_sync", [
+      { sec: 0, text: "Đang đánh thức Extension IFS Cloud trên trình duyệt..." },
+      { sec: 2, text: "Đang truy vấn OData API InventoryTransactionHistSet từ IFS Cloud..." },
+      { sec: 6, text: "Đang đẩy giao dịch mới sang Google Sheet Inv_Trans (chống trùng TransactionId)..." }
+    ]);
+
     window.postMessage({ type: "HHIT_TRIGGER_IFS_SYNC" }, "*");
 
-    // Cảnh báo nếu sau 15 giây Extension chưa phản hồi (do chưa cài content_bridge.js hoặc chưa mở IFS)
     setTimeout(() => {
-      const anyDisabled = Array.from(document.querySelectorAll("button")).some(b => b.disabled);
-      if (anyDisabled) {
+      if (activeProgressTimer) {
+        stopLiveProgress();
         setAllButtonsDisabled(false);
-        appendLog("⚠️ Extension IFS chưa phản hồi. Hãy kiểm tra đã mở tab IFS Cloud và Reload extension chưa.", "err");
+        appendLog("⚠️ Quá thời gian chờ Extension IFS (25s). Hãy kiểm tra Extension đã bật & tab IFS Cloud đã đăng nhập chưa.", "err");
       }
-    }, 15000);
+    }, 25000);
+  }
+
+  function startLiveProgress(actionKey, customSteps) {
+    stopLiveProgress();
+    const panel = document.getElementById("logPanel");
+    const startTime = Date.now();
+    const steps = customSteps || ACTION_PROGRESS_STEPS[actionKey] || ACTION_PROGRESS_STEPS.default;
+    const spinnerFrames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+    let frameIdx = 0;
+
+    const line = document.createElement("div");
+    line.id = "liveProgressLine";
+    line.style.color = "#fbbf24";
+    line.style.fontWeight = "600";
+    panel.appendChild(line);
+
+    const updateLine = () => {
+      const elapsedSec = Math.floor((Date.now() - startTime) / 1000);
+      const mins = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
+      const secs = String(elapsedSec % 60).padStart(2, "0");
+
+      let currentDesc = steps[0].text;
+      for (let i = 0; i < steps.length; i++) {
+        if (elapsedSec >= steps[i].sec) currentDesc = steps[i].text;
+      }
+
+      const spin = spinnerFrames[frameIdx % spinnerFrames.length];
+      frameIdx++;
+      line.textContent = `[${mins}:${secs}] ${spin} ${currentDesc}`;
+      panel.scrollTop = panel.scrollHeight;
+    };
+
+    updateLine();
+    activeProgressTimer = setInterval(updateLine, 250);
+  }
+
+  function stopLiveProgress() {
+    if (activeProgressTimer) {
+      clearInterval(activeProgressTimer);
+      activeProgressTimer = null;
+    }
+    const oldLine = document.getElementById("liveProgressLine");
+    if (oldLine) oldLine.remove();
   }
 
   function setAllButtonsDisabled(state) {
@@ -361,7 +443,9 @@
 
   async function callApi(action, extraPayload = {}, silentStart = false) {
     setAllButtonsDisabled(true);
-    if (!silentStart) appendLog(`Đang thực thi lệnh [${action}]...`, "info");
+    if (!silentStart) {
+      startLiveProgress(action);
+    }
 
     try {
       const payload = Object.assign({ action, token: GAS_API_TOKEN }, extraPayload);
@@ -372,6 +456,8 @@
       });
 
       const data = await resp.json();
+      stopLiveProgress();
+
       if (data.success) {
         appendLog("✅ " + data.message, "ok");
 
@@ -415,6 +501,7 @@
       }
       return data;
     } catch (err) {
+      stopLiveProgress();
       appendLog("❌ Lỗi kết nối tới máy chủ: " + err.message, "err");
       return null;
     } finally {
