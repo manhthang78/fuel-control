@@ -8,10 +8,14 @@
     :root {
       --primary: #0f4c81;
       --primary-hover: #0a365c;
+      --teal: #0f766e;
+      --teal-hover: #115e59;
       --success: #15803d;
       --success-hover: #11632f;
       --amber: #b45309;
       --amber-hover: #92400e;
+      --danger: #b91c1c;
+      --danger-hover: #991b1b;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
@@ -26,7 +30,7 @@
       margin: 0;
       padding: 20px 14px;
     }
-    .container { max-width: 960px; margin: 0 auto; }
+    .container { max-width: 980px; margin: 0 auto; }
     .header {
       background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%);
       color: #fff;
@@ -51,7 +55,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
       gap: 16px;
       margin-bottom: 16px;
     }
@@ -61,11 +65,14 @@
       padding: 16px 18px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.06);
       border-top: 4px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .card.green { border-top-color: var(--success); }
     .card.amber { border-top-color: var(--amber); }
     .card h2 {
-      margin: 0 0 12px 0;
+      margin: 0 0 10px 0;
       font-size: 14.5px;
       text-transform: uppercase;
       color: var(--primary);
@@ -103,13 +110,18 @@
       margin-bottom: 10px;
       line-height: 1.45;
     }
+    .divider {
+      border: 0;
+      border-top: 1px dashed #cbd5e1;
+      margin: 10px 0;
+    }
     button {
       width: 100%;
-      padding: 10px 14px;
+      padding: 9.5px 12px;
       border: none;
       border-radius: 6px;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12.8px;
       cursor: pointer;
       transition: 0.15s;
       margin-bottom: 8px;
@@ -124,12 +136,14 @@
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-outline-blue { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
     .btn-outline-blue:hover { background: #eff6ff; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover { background: var(--teal-hover); }
     .btn-success { background: var(--success); color: #fff; }
     .btn-success:hover { background: var(--success-hover); }
     .btn-amber { background: var(--amber); color: #fff; }
     .btn-amber:hover { background: var(--amber-hover); }
-    .btn-outline-amber { background: #fff; color: var(--amber); border: 1px solid var(--amber); }
-    .btn-outline-amber:hover { background: #fffbeb; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
 
     .slips-result {
       display: none;
@@ -178,8 +192,8 @@
       padding: 14px;
       font-family: Consolas, monospace;
       font-size: 12.5px;
-      min-height: 110px;
-      max-height: 240px;
+      min-height: 120px;
+      max-height: 250px;
       overflow-y: auto;
       line-height: 1.5;
     }
@@ -208,53 +222,73 @@
 
   <!-- 3 KHỐI CHỨC NĂNG VẬN HÀNH -->
   <div class="grid">
-    <!-- KHỐI 1: ĐỒNG BỘ iGas -->
+    <!-- KHỐI 1: ĐỒNG BỘ DỮ LIỆU iGas & IFS -->
     <div class="card">
-      <h2>1. Đồng bộ dữ liệu iGas</h2>
-      <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
-        Tải lượt bơm mới vào <b>iGas_His</b> (chống trùng cột D), phiếu mới vào <b>iGas_Order</b> (chống trùng cột B) và đẩy lên <b>AppSheet</b>.
-      </p>
-      <button class="btn-primary" onclick="callApi('sync')">
-        ⚡ Đồng bộ iGas &rarr; Sheet &amp; AppSheet
-      </button>
-      <button class="btn-outline-blue" onclick="callApi('push_his')">
-        📤 Chỉ đẩy dòng mới từ iGas_His sang AppSheet
-      </button>
+      <div>
+        <h2>1. Đồng bộ dữ liệu iGas & IFS</h2>
+        <p style="font-size:12px; color:var(--muted); margin:0 0 10px 0;">
+          Tải lượt bơm mới vào <b>iGas_His</b> (chống trùng cột D), phiếu mới vào <b>iGas_Order</b> (chống trùng cột B) và đẩy lên <b>AppSheet</b>.
+        </p>
+        <button class="btn-primary" onclick="callApi('sync')">
+          ⚡ Đồng bộ iGas &rarr; Sheet &amp; AppSheet
+        </button>
+        <button class="btn-outline-blue" onclick="callApi('push_his')">
+          📤 Chỉ đẩy dòng mới từ iGas_His sang AppSheet
+        </button>
+      </div>
+
+      <div>
+        <hr class="divider">
+        <button class="btn-teal" onclick="triggerIfsSync()">
+          🔄 Đồng bộ IFS Cloud &rarr; Inv_Trans
+        </button>
+      </div>
     </div>
 
     <!-- KHỐI 2: TẠO PHIẾU TỪ NGÀY ĐẾN NGÀY -->
     <div class="card green">
-      <h2>2. Tạo phiếu yêu cầu cấp nhiên liệu</h2>
-      <div class="date-row">
-        <div>
-          <label for="startDate">Từ ngày:</label>
-          <input type="date" id="startDate">
+      <div>
+        <h2>2. Tạo phiếu yêu cầu cấp nhiên liệu</h2>
+        <div class="date-row">
+          <div>
+            <label for="startDate">Từ ngày:</label>
+            <input type="date" id="startDate">
+          </div>
+          <div>
+            <label for="endDate">Đến ngày:</label>
+            <input type="date" id="endDate">
+          </div>
         </div>
-        <div>
-          <label for="endDate">Đến ngày:</label>
-          <input type="date" id="endDate">
+        <div class="hint">
+          • Giữ nguyên khung 27 dòng chuẩn đồng bộ, tự dồn các ngày ít xe vào chung 1 trang.<br>
+          • Tự tách riêng <b>Bảo dưỡng PT, MAT01, MAT02</b> sang mẫu <b>TempAM</b> (<code>YCAM...</code>), các xe khác dùng <b>TempOps</b> (<code>YC...</code>).
         </div>
-      </div>
-      <div class="hint">
-        • Giữ nguyên khung 27 dòng chuẩn đồng bộ, tự dồn các ngày ít xe vào chung 1 trang.<br>
-        • Tự tách riêng <b>Bảo dưỡng PT, MAT01, MAT02</b> sang mẫu <b>TempAM</b> (<code>YCAM...</code>), các xe khác dùng <b>TempOps</b> (<code>YC...</code>).
       </div>
       <button class="btn-success" onclick="createSlipsRange()">
         📄 Tạo phiếu yêu cầu theo khoảng ngày
       </button>
     </div>
 
-    <!-- KHỐI 3: XUẤT FILE IN ẤN -->
+    <!-- KHỐI 3: XUẤT FILE IN ẤN / LƯU TRỮ -->
     <div class="card amber">
-      <h2>3. Xuất file in ấn / lưu trữ</h2>
-      <label for="exportSheetName">Tên tab cần xuất (VD: YC12.1 hoặc YCAM12-15.1):</label>
-      <input type="text" id="exportSheetName" placeholder="Nhập tên tab trên Google Sheet" style="margin-bottom:10px;">
-      <button class="btn-amber" onclick="exportSheet('pdf')">
-        🖨️ Tải file PDF chuẩn A4
-      </button>
-      <button class="btn-outline-amber" onclick="exportSheet('xlsx')">
-        📥 Tải file Excel (.xlsx)
-      </button>
+      <div>
+        <h2>3. Xuất file in ấn / lưu trữ</h2>
+        <label for="exportSheetName">Tên tab cần in PDF lẻ (VD: YC22.12):</label>
+        <input type="text" id="exportSheetName" placeholder="Nhập tên 1 tab phiếu trên Google Sheet" style="margin-bottom:10px;">
+        <button class="btn-amber" onclick="exportSinglePdf()">
+          🖨️ Tải file PDF chuẩn A4 (1 tab)
+        </button>
+      </div>
+
+      <div>
+        <hr class="divider">
+        <div class="hint" style="margin-bottom:8px;">
+          Gộp <b>tất cả</b> các tab phiếu (<code>YC...</code> &amp; <code>YCAM...</code>) thành <b>1 file Excel (.xlsx)</b> lưu trữ và tự động xóa sạch các tab phiếu trên Google Sheet.
+        </div>
+        <button class="btn-danger" onclick="exportAllSlipsAndCleanup()">
+          📦 Tải toàn bộ phiếu Excel (.xlsx) &amp; Xóa tab
+        </button>
+      </div>
     </div>
   </div>
 
@@ -272,7 +306,7 @@
 </div>
 
 <script>
-  // CẤU HÌNH KẾT NỐI CỐ ĐỊNH (Dán URL Web App /exec đầy đủ của bạn vào đây)
+  // DÁN ĐÚNG URL WEB APP /exec CỦA BẠN VÀO DÒNG DƯỚI ĐÂY
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx-mYaGCc9Ki2l33CaOgoLzOfvH78E1zbvCCXdDz_3kuHh620cP1t-hTbb8-GNtTv5uUA/exec";
   const GAS_API_TOKEN  = "HHIT_FUEL_2026";
 
@@ -282,6 +316,34 @@
     document.getElementById("endDate").valueAsDate = today;
     callApi("status", {}, true);
   });
+
+  // Lắng nghe kết quả trả về từ Extension IFS Cloud trên trình duyệt
+  window.addEventListener("message", (event) => {
+    if (event.source !== window || !event.data || event.data.type !== "HHIT_IFS_SYNC_RESULT") return;
+    setAllButtonsDisabled(false);
+    const res = event.data.result;
+    if (res && res.success) {
+      appendLog("✅ " + (res.message || "Đồng bộ Inv_Trans hoàn tất!"), "ok");
+      callApi("status", {}, true); // Cập nhật lại số đếm Inv_Trans trên góc phải
+    } else {
+      appendLog("❌ Lỗi đồng bộ IFS (Inv_Trans): " + (res?.message || "Hãy mở/tải lại tab IFS Cloud trên trình duyệt rồi thử lại."), "err");
+    }
+  });
+
+  function triggerIfsSync() {
+    setAllButtonsDisabled(true);
+    appendLog("🔄 Đang gửi yêu cầu đồng bộ Inv_Trans tới Extension IFS Cloud trên trình duyệt...", "info");
+    window.postMessage({ type: "HHIT_TRIGGER_IFS_SYNC" }, "*");
+
+    // Cảnh báo nếu sau 15 giây Extension chưa phản hồi (do chưa cài content_bridge.js hoặc chưa mở IFS)
+    setTimeout(() => {
+      const anyDisabled = Array.from(document.querySelectorAll("button")).some(b => b.disabled);
+      if (anyDisabled) {
+        setAllButtonsDisabled(false);
+        appendLog("⚠️ Extension IFS chưa phản hồi. Hãy kiểm tra đã mở tab IFS Cloud và Reload extension chưa.", "err");
+      }
+    }, 15000);
+  }
 
   function setAllButtonsDisabled(state) {
     document.querySelectorAll("button").forEach(b => b.disabled = state);
@@ -316,7 +378,7 @@
         if (action === "status") {
           const badge = document.getElementById("connBadge");
           badge.textContent = `His: ${data.hisRows} | Order: ${data.orderRows} | Inv_Trans: ${data.invRows}`;
-          if (data.lastIfsSync && data.lastIfsSync !== "Chưa đồng bộ") {
+          if (data.lastIfsSync && data.lastIfsSync !== "Chưa đồng bộ" && !silentStart) {
             appendLog(`   ↳ Đồng bộ IFS (Inv_Trans) gần nhất: ${data.lastIfsSync}`, "info");
           }
           if (data.sheetUrl) {
@@ -329,6 +391,7 @@
             `   ↳ Thêm mới iGas_His: ${data.detail.hisAdded} dòng | AppSheet: ${data.detail.appsheetAdded} lượt | iGas_Order: ${data.detail.orderAdded} phiếu`,
             "ok"
           );
+          callApi("status", {}, true);
         }
 
         if (action === "create_slips_range" && Array.isArray(data.slips)) {
@@ -341,6 +404,12 @@
         if (action === "export" && data.url) {
           window.open(data.url, "_blank");
         }
+
+        if (action === "export_all_slips_cleanup" && data.base64) {
+          downloadBase64Xlsx(data.base64, data.fileName || "Phieu_Nhien_Lieu_HHIT.xlsx");
+          document.getElementById("slipsResultBox").style.display = "none";
+          document.getElementById("exportSheetName").value = "";
+        }
       } else {
         appendLog("❌ " + (data.message || "Có lỗi xảy ra."), "err");
       }
@@ -351,6 +420,26 @@
     } finally {
       setAllButtonsDisabled(false);
     }
+  }
+
+  function downloadBase64Xlsx(base64, fileName) {
+    const byteChars = atob(base64);
+    const byteNumbers = new Array(byteChars.length);
+    for (let i = 0; i < byteChars.length; i++) {
+      byteNumbers[i] = byteChars.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   function createSlipsRange() {
@@ -391,13 +480,21 @@
     box.style.display = "block";
   }
 
-  function exportSheet(format) {
+  function exportSinglePdf() {
     const sheetName = document.getElementById("exportSheetName").value.trim();
     if (!sheetName) {
-      appendLog("Vui lòng nhập tên tab cần xuất (VD: YC12.1 hoặc YCAM12-15.1)!", "err");
+      appendLog("Vui lòng nhập tên tab cần in PDF (VD: YC22.12 hoặc YCAM22.12)!", "err");
       return;
     }
-    callApi("export", { sheetName, format });
+    callApi("export", { sheetName, format: "pdf" });
+  }
+
+  function exportAllSlipsAndCleanup() {
+    const ok = confirm(
+      "Hệ thống sẽ gộp TẤT CẢ các tab phiếu (YC... và YCAM...) thành 1 file Excel (.xlsx) tải về máy, đồng thời XÓA HẾT các tab phiếu đó trên Google Sheet.\n\nBạn có chắc chắn muốn thực hiện?"
+    );
+    if (!ok) return;
+    callApi("export_all_slips_cleanup");
   }
 
   function renderQuickLink(label, href) {
