@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HHIT — Hệ thống Điều khiển Nhiên liệu & Phiếu Yêu cầu</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --success: #15803d;
+      --success-hover: #11632f;
+      --amber: #b45309;
+      --amber-hover: #92400e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px 14px;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 18px 22px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.18);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.3px;
+    }
+    .header p {
+      margin: 4px 0 0 0;
+      font-size: 12.5px;
+      opacity: 0.88;
+    }
+    .badge {
+      background: rgba(255,255,255,0.16);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      border-top: 4px solid var(--primary);
+    }
+    .card.green { border-top-color: var(--success); }
+    .card.amber { border-top-color: var(--amber); }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 14.5px;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .card.green h2 { color: var(--success); }
+    .card.amber h2 { color: var(--amber); }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="password"], input[type="date"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13.5px;
+      margin-bottom: 11px;
+      background: #fff;
+    }
+    button {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:last-child { margin-bottom: 0; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline-blue { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline-blue:hover { background: #eff6ff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: var(--success-hover); }
+    .btn-outline-green { background: #fff; color: var(--success); border: 1px solid var(--success); }
+    .btn-outline-green:hover { background: #f0fdf4; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-amber:hover { background: var(--amber-hover); }
+    .btn-outline-amber { background: #fff; color: var(--amber); border: 1px solid var(--amber); }
+    .btn-outline-amber:hover { background: #fffbeb; }
+
+    .config-box {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .config-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--primary);
+    }
+    .config-body {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 680px) {
+      .config-body { grid-template-columns: 1fr; }
+    }
+    .log-panel {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      min-height: 110px;
+      max-height: 240px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+    .log-ok { color: #4ade80; }
+    .log-err { color: #f87171; }
+    .log-info { color: #38bdf8; }
+    .quick-links {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .quick-links a {
+      display: inline-block;
+      padding: 7px 12px;
+      background: #15803d;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>⛽ HỆ THỐNG ĐIỀU KHIỂN NHIÊN LIỆU & PHIẾU YÊU CẦU — HHIT</h1>
+      <p>Kết nối trực tiếp API iGas • Google Sheets (iGas_His / iGas_Order) • AppSheet Trụ 1 & Trụ 2</p>
+    </div>
+    <div class="badge" id="connBadge">Chưa kiểm tra kết nối</div>
+  </div>
+
+  <!-- CẤU HÌNH KẾT NỐI WEB APP -->
+  <div class="config-box">
+    <div class="config-header" onclick="toggleConfig()">
+      <span>⚙️ Cấu hình kết nối Google Apps Script Web App</span>
+      <span id="cfgToggleText">Thu gọn ▲</span>
+    </div>
+    <div class="config-body" id="cfgBody">
+      <div>
+        <label for="webAppUrl">URL Ứng dụng Web (Apps Script /exec):</label>
+        <input type="text" id="webAppUrl" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:0;">
+      </div>
+      <div>
+        <label for="apiToken">Mã bảo mật (API Token):</label>
+        <input type="password" id="apiToken" value="HHIT_FUEL_2026" style="margin-bottom:0;">
+      </div>
+      <div>
+        <button class="btn-primary" style="margin-bottom:0; padding: 9px 16px;" onclick="saveAndTestConfig()">
+          💾 Lưu & Kiểm tra
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 KHỐI CHỨC NĂNG CHÍNH -->
+  <div class="grid">
+    <!-- KHỐI 1: ĐỒNG BỘ iGas -->
+    <div class="card">
+      <h2>1. Đồng bộ dữ liệu iGas</h2>
+      <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
+        Tải lượt bơm mới vào <b>iGas_His</b> (chống trùng cột D), phiếu mới vào <b>iGas_Order</b> (chống trùng cột B) và đẩy lên <b>AppSheet</b>.
+      </p>
+      <button class="btn-primary" onclick="callApi('sync')">
+        ⚡ Đồng bộ iGas $\rightarrow$ Sheet & AppSheet
+      </button>
+      <button class="btn-outline-blue" onclick="callApi('push_his')">
+        📤 Chỉ đẩy dòng mới từ iGas_His sang AppSheet
+      </button>
+    </div>
+
+    <!-- KHỐI 2: TẠO PHIẾU YÊU CẦU CẤP DẦU -->
+    <div class="card green">
+      <h2>2. Phiếu yêu cầu cấp nhiên liệu</h2>
+      <label for="slipDate">Chọn ngày lập phiếu (YCdd.m):</label>
+      <input type="date" id="slipDate">
+      <button class="btn-success" onclick="createSlip(false)">
+        📄 Tạo phiếu yêu cầu mới (YCdd.m)
+      </button>
+      <button class="btn-outline-green" onclick="createSlip(true)">
+        ➕ Bổ sung vào phiếu cũ trong ngày
+      </button>
+    </div>
+
+    <!-- KHỐI 3: XUẤT PDF / EXCEL IN ẤN -->
+    <div class="card amber">
+      <h2>3. Xuất file in ấn & lưu trữ</h2>
+      <label for="exportSheetName">Tên tab cần xuất (VD: YC22.12 hoặc iGas_His):</label>
+      <input type="text" id="exportSheetName" placeholder="Để trống = lấy phiếu vừa tạo">
+      <button class="btn-amber" onclick="exportSheet('pdf')">
+        🖨️ Tải file PDF chuẩn A4
+      </button>
+      <button class="btn-outline-amber" onclick="exportSheet('xlsx')">
+        📥 Tải file Excel (.xlsx)
+      </button>
+    </div>
+  </div>
+
+  <!-- NHẬT KÝ HOẠT ĐỘNG -->
+  <div class="log-panel" id="logPanel">
+    <div class="log-info">▶ Sẵn sàng. Nhập URL Apps Script Web App ở trên và bấm "Lưu & Kiểm tra" để bắt đầu.</div>
+  </div>
+  <div class="quick-links" id="quickLinks"></div>
+</div>
+
+<script>
+  const LS_URL_KEY = "HHIT_GAS_WEBAPP_URL";
+  const LS_TOKEN_KEY = "HHIT_GAS_API_TOKEN";
+  let lastCreatedSlip = "";
+
+  window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("slipDate").valueAsDate = new Date();
+    const savedUrl = localStorage.getItem(LS_URL_KEY) || "";
+    const savedToken = localStorage.getItem(LS_TOKEN_KEY) || "HHIT_FUEL_2026";
+    document.getElementById("webAppUrl").value = savedUrl;
+    document.getElementById("apiToken").value = savedToken;
+
+    if (savedUrl) {
+      callApi("status", {}, true);
+    }
+  });
+
+  function toggleConfig() {
+    const body = document.getElementById("cfgBody");
+    const txt = document.getElementById("cfgToggleText");
+    if (body.style.display === "none") {
+      body.style.display = "grid";
+      txt.textContent = "Thu gọn ▲";
+    } else {
+      body.style.display = "none";
+      txt.textContent = "Mở rộng ▼";
+    }
+  }
+
+  function saveAndTestConfig() {
+    const url = document.getElementById("webAppUrl").value.trim();
+    const token = document.getElementById("apiToken").value.trim();
+    if (!url) {
+      appendLog("Vui lòng nhập URL Web App trước khi lưu!", "err");
+      return;
+    }
+    localStorage.setItem(LS_URL_KEY, url);
+    localStorage.setItem(LS_TOKEN_KEY, token);
+    callApi("status");
+  }
+
+  function setAllButtonsDisabled(state) {
+    document.querySelectorAll("button").forEach(b => b.disabled = state);
+  }
+
+  function appendLog(msg, type = "info") {
+    const panel = document.getElementById("logPanel");
+    const time = new Date().toLocaleTimeString("vi-VN");
+    const div = document.createElement("div");
+    div.className = "log-" + type;
+    div.textContent = `[${time}] ${msg}`;
+    panel.appendChild(div);
+    panel.scrollTop = panel.scrollHeight;
+  }
+
+  async function callApi(action, extraPayload = {}, silentStart = false) {
+    const url = document.getElementById("webAppUrl").value.trim();
+    const token = document.getElementById("apiToken").value.trim();
+
+    if (!url) {
+      appendLog("Chưa cấu hình URL Web App!", "err");
+      return null;
+    }
+
+    setAllButtonsDisabled(true);
+    if (!silentStart) appendLog(`Đang thực thi lệnh [${action}]...`, "info");
+
+    try {
+      const payload = Object.assign({ action, token }, extraPayload);
+      // Dùng text/plain để tránh preflight CORS OPTIONS khi gọi từ GitHub Pages sang Apps Script
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await resp.json();
+      if (data.success) {
+        appendLog("✅ " + data.message, "ok");
+
+        if (action === "status") {
+          const badge = document.getElementById("connBadge");
+          badge.textContent = `Đã kết nối • His: ${data.hisRows} | Order: ${data.orderRows}`;
+          if (data.sheetUrl) {
+            renderQuickLink("📑 Mở Google Sheet gốc", data.sheetUrl);
+          }
+        }
+
+        if (action === "sync" && data.detail) {
+          appendLog(
+            `   ↳ Thêm mới iGas_His: ${data.detail.hisAdded} dòng | AppSheet: ${data.detail.appsheetAdded} lượt | iGas_Order: ${data.detail.orderAdded} phiếu`,
+            "ok"
+          );
+        }
+
+        if (action === "create_slip" && data.slipName) {
+          lastCreatedSlip = data.slipName;
+          document.getElementById("exportSheetName").value = data.slipName;
+          if (data.pdfUrl) {
+            renderQuickLink(`🖨️ Tải PDF phiếu ${data.slipName}`, data.pdfUrl);
+          }
+        }
+
+        if (action === "export" && data.url) {
+          window.open(data.url, "_blank");
+        }
+      } else {
+        appendLog("❌ " + (data.message || "Có lỗi xảy ra."), "err");
+      }
+      return data;
+    } catch (err) {
+      appendLog("❌ Lỗi kết nối tới Apps Script: " + err.message, "err");
+      return null;
+    } finally {
+      setAllButtonsDisabled(false);
+    }
+  }
+
+  function createSlip(appendMode) {
+    const dateVal = document.getElementById("slipDate").value;
+    if (!dateVal) {
+      appendLog("Vui lòng chọn ngày trước khi tạo phiếu!", "err");
+      return;
+    }
+    callApi("create_slip", { date: dateVal, append: appendMode });
+  }
+
+  function exportSheet(format) {
+    const sheetName = document.getElementById("exportSheetName").value.trim() || lastCreatedSlip;
+    if (!sheetName) {
+      appendLog("Vui lòng nhập tên tab cần xuất (VD: YC22.12) hoặc tạo phiếu trước!", "err");
+      return;
+    }
+    callApi("export", { sheetName, format });
+  }
+
+  function renderQuickLink(label, href) {
+    const box = document.getElementById("quickLinks");
+    // Tránh trùng nút cùng nhãn
+    const existing = Array.from(box.querySelectorAll("a")).find(a => a.textContent === label);
+    if (existing) {
+      existing.href = href;
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = href;
+    a.target = "_blank";
+    a.textContent = label;
+    box.appendChild(a);
+  }
+</script>
+</body>
+</html>
