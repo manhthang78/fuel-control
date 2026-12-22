@@ -85,7 +85,7 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-    input[type="text"], input[type="password"], input[type="date"] {
+    input[type="text"], input[type="date"] {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid var(--border);
@@ -130,31 +130,6 @@
     .btn-amber:hover { background: var(--amber-hover); }
     .btn-outline-amber { background: #fff; color: var(--amber); border: 1px solid var(--amber); }
     .btn-outline-amber:hover { background: #fffbeb; }
-
-    .config-box {
-      background: var(--card);
-      border-radius: 10px;
-      padding: 14px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-    }
-    .config-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13.5px;
-      color: var(--primary);
-    }
-    .config-body {
-      margin-top: 12px;
-      display: grid;
-      grid-template-columns: 2fr 1fr auto;
-      gap: 10px;
-      align-items: end;
-    }
-    @media (max-width: 680px) { .config-body { grid-template-columns: 1fr; } }
 
     .slips-result {
       display: none;
@@ -226,35 +201,12 @@
   <div class="header">
     <div>
       <h1>⛽ HỆ THỐNG ĐIỀU KHIỂN NHIÊN LIỆU & PHIẾU YÊU CẦU — HHIT</h1>
-      <p>Đồng bộ API iGas • Google Sheets • AppSheet Trụ 1 & Trụ 2 • Tự động phân tách phiếu Ops & AM</p>
+      <p>Đồng bộ iGas • AppSheet Trụ 1 & Trụ 2 • IFS Cloud (Inv_Trans) • Tự động lập phiếu Ops & AM</p>
     </div>
-    <div class="badge" id="connBadge">Chưa kiểm tra kết nối</div>
+    <div class="badge" id="connBadge">Đang kết nối hệ thống...</div>
   </div>
 
-  <!-- CẤU HÌNH KẾT NỐI -->
-  <div class="config-box">
-    <div class="config-header" onclick="toggleConfig()">
-      <span>⚙️ Cấu hình kết nối Google Apps Script Web App</span>
-      <span id="cfgToggleText">Thu gọn ▲</span>
-    </div>
-    <div class="config-body" id="cfgBody">
-      <div>
-        <label for="webAppUrl">URL Ứng dụng Web (Apps Script /exec):</label>
-        <input type="text" id="webAppUrl" placeholder="https://script.google.com/macros/s/.../exec">
-      </div>
-      <div>
-        <label for="apiToken">Mã bảo mật (API Token):</label>
-        <input type="password" id="apiToken" value="HHIT_FUEL_2026">
-      </div>
-      <div>
-        <button class="btn-primary" style="padding: 8px 16px;" onclick="saveAndTestConfig()">
-          💾 Lưu & Kiểm tra
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3 KHỐI CHỨC NĂNG CHÍNH -->
+  <!-- 3 KHỐI CHỨC NĂNG VẬN HÀNH -->
   <div class="grid">
     <!-- KHỐI 1: ĐỒNG BỘ iGas -->
     <div class="card">
@@ -263,7 +215,7 @@
         Tải lượt bơm mới vào <b>iGas_His</b> (chống trùng cột D), phiếu mới vào <b>iGas_Order</b> (chống trùng cột B) và đẩy lên <b>AppSheet</b>.
       </p>
       <button class="btn-primary" onclick="callApi('sync')">
-  ⚡ Đồng bộ iGas &rarr; Sheet &amp; AppSheet
+        ⚡ Đồng bộ iGas &rarr; Sheet &amp; AppSheet
       </button>
       <button class="btn-outline-blue" onclick="callApi('push_his')">
         📤 Chỉ đẩy dòng mới từ iGas_His sang AppSheet
@@ -284,7 +236,7 @@
         </div>
       </div>
       <div class="hint">
-        • Tự dồn các ngày ít xe vào chung 1 trang (kèm đủ chữ ký).<br>
+        • Giữ nguyên khung 27 dòng chuẩn đồng bộ, tự dồn các ngày ít xe vào chung 1 trang.<br>
         • Tự tách riêng <b>Bảo dưỡng PT, MAT01, MAT02</b> sang mẫu <b>TempAM</b> (<code>YCAM...</code>), các xe khác dùng <b>TempOps</b> (<code>YC...</code>).
       </div>
       <button class="btn-success" onclick="createSlipsRange()">
@@ -314,53 +266,22 @@
 
   <!-- NHẬT KÝ HOẠT ĐỘNG -->
   <div class="log-panel" id="logPanel">
-    <div class="log-info">▶ Sẵn sàng. Nhập URL Apps Script Web App ở trên và bấm "Lưu & Kiểm tra" để bắt đầu.</div>
+    <div class="log-info">▶ Đang khởi tạo kết nối tới hệ thống dữ liệu...</div>
   </div>
   <div class="quick-links" id="quickLinks"></div>
 </div>
 
 <script>
-  const LS_URL_KEY = "HHIT_GAS_WEBAPP_URL";
-  const LS_TOKEN_KEY = "HHIT_GAS_API_TOKEN";
+  // CẤU HÌNH KẾT NỐI CỐ ĐỊNH (Dán URL Web App /exec đầy đủ của bạn vào đây)
+  const GAS_WEBAPP_URL = "https://script.google.com/macros/s/DAN_DAY_DU_MA_WEB_APP_CUA_BAN/exec";
+  const GAS_API_TOKEN  = "HHIT_FUEL_2026";
 
   window.addEventListener("DOMContentLoaded", () => {
     const today = new Date();
     document.getElementById("startDate").valueAsDate = today;
     document.getElementById("endDate").valueAsDate = today;
-
-    const savedUrl = localStorage.getItem(LS_URL_KEY) || "";
-    const savedToken = localStorage.getItem(LS_TOKEN_KEY) || "HHIT_FUEL_2026";
-    document.getElementById("webAppUrl").value = savedUrl;
-    document.getElementById("apiToken").value = savedToken;
-
-    if (savedUrl) {
-      callApi("status", {}, true);
-    }
+    callApi("status", {}, true);
   });
-
-  function toggleConfig() {
-    const body = document.getElementById("cfgBody");
-    const txt = document.getElementById("cfgToggleText");
-    if (body.style.display === "none") {
-      body.style.display = "grid";
-      txt.textContent = "Thu gọn ▲";
-    } else {
-      body.style.display = "none";
-      txt.textContent = "Mở rộng ▼";
-    }
-  }
-
-  function saveAndTestConfig() {
-    const url = document.getElementById("webAppUrl").value.trim();
-    const token = document.getElementById("apiToken").value.trim();
-    if (!url) {
-      appendLog("Vui lòng nhập URL Web App trước khi lưu!", "err");
-      return;
-    }
-    localStorage.setItem(LS_URL_KEY, url);
-    localStorage.setItem(LS_TOKEN_KEY, token);
-    callApi("status");
-  }
 
   function setAllButtonsDisabled(state) {
     document.querySelectorAll("button").forEach(b => b.disabled = state);
@@ -377,20 +298,12 @@
   }
 
   async function callApi(action, extraPayload = {}, silentStart = false) {
-    const url = document.getElementById("webAppUrl").value.trim();
-    const token = document.getElementById("apiToken").value.trim();
-
-    if (!url) {
-      appendLog("Chưa cấu hình URL Web App!", "err");
-      return null;
-    }
-
     setAllButtonsDisabled(true);
     if (!silentStart) appendLog(`Đang thực thi lệnh [${action}]...`, "info");
 
     try {
-      const payload = Object.assign({ action, token }, extraPayload);
-      const resp = await fetch(url, {
+      const payload = Object.assign({ action, token: GAS_API_TOKEN }, extraPayload);
+      const resp = await fetch(GAS_WEBAPP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
@@ -402,9 +315,12 @@
 
         if (action === "status") {
           const badge = document.getElementById("connBadge");
-          badge.textContent = `Đã kết nối • His: ${data.hisRows} | Order: ${data.orderRows}`;
+          badge.textContent = `His: ${data.hisRows} | Order: ${data.orderRows} | Inv_Trans: ${data.invRows}`;
+          if (data.lastIfsSync && data.lastIfsSync !== "Chưa đồng bộ") {
+            appendLog(`   ↳ Đồng bộ IFS (Inv_Trans) gần nhất: ${data.lastIfsSync}`, "info");
+          }
           if (data.sheetUrl) {
-            renderQuickLink("📑 Mở Google Sheet gốc", data.sheetUrl);
+            renderQuickLink("📑 Mở Google Sheet dữ liệu", data.sheetUrl);
           }
         }
 
@@ -430,7 +346,7 @@
       }
       return data;
     } catch (err) {
-      appendLog("❌ Lỗi kết nối tới Apps Script: " + err.message, "err");
+      appendLog("❌ Lỗi kết nối tới máy chủ: " + err.message, "err");
       return null;
     } finally {
       setAllButtonsDisabled(false);
