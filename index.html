@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HHIT — Hệ thống Điều khiển Nhiên liệu & Phiếu Yêu cầu</title>
+  <title>HHIT — Hệ thống báo cáo Nhiên liệu & Phiếu Yêu cầu</title>
   <!-- Favicon Vector SVG chữ FR (Fuel Report) cách điệu to, sắc nét, dễ nhận diện -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230f4c81'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23bg)' stroke='%23f59e0b' stroke-width='3.5'/%3E%3Cpath d='M10 14h44' stroke='%2338bdf8' stroke-width='2.5' stroke-linecap='round' opacity='0.65'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Arial Black, Segoe UI, Impact, sans-serif' font-weight='900' font-size='31' letter-spacing='-1.5' fill='%23ffffff'%3EFR%3C/text%3E%3Ccircle cx='51' cy='15' r='4' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <!-- Thư viện xuất Excel (.xlsx) nhiều sheet trực tiếp trên trình duyệt -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #0f4c81;
@@ -522,7 +524,7 @@
   <!-- HEADER -->
   <div class="header">
     <div>
-      <h1>⛽ HỆ THỐNG ĐIỀU KHIỂN NHIÊN LIỆU &amp; PHIẾU YÊU CẦU — HHIT</h1>
+      <h1>⛽ HỆ THỐNG BÁO CÁO NHIÊN LIỆU &amp; PHIẾU YÊU CẦU — HHIT</h1>
       <p>Đồng bộ iGas • AppSheet Trụ 1 &amp; Trụ 2 • IFS Cloud (Inv_Trans) • Tự động lập phiếu Ops &amp; AM • Báo cáo Nhiên liệu</p>
     </div>
     <div class="badge" id="connBadge">Đang kết nối hệ thống...</div>
@@ -532,7 +534,7 @@
   <div class="nav-bar">
     <div class="nav-tabs">
       <button class="nav-tab active" id="tabBtnControl" onclick="switchMainTab('control')">
-        ⚙️ Điều khiển &amp; Lập phiếu
+        ⚙️ Đồng bộ &amp; Lập phiếu
       </button>
       <button class="nav-tab" id="tabBtnReport" onclick="switchMainTab('report')">
         📊 Báo cáo Nhiên liệu (FuelReport)
@@ -543,7 +545,7 @@
     </div>
   </div>
 
-  <!-- TAB 1: ĐIỀU KHIỂN & LẬP PHIẾU -->
+  <!-- TAB 1: ĐỒNG BỘ & LẬP PHIẾU -->
   <div id="paneControl">
     <div class="grid">
       <!-- KHỐI 1: ĐỒNG BỘ DỮ LIỆU iGas & IFS -->
@@ -651,6 +653,9 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span id="frMetaText" style="font-size:12px; color:#64748b;"></span>
+        <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#15803d; color:#fff; border-color:#15803d;" onclick="exportCombinedReportExcel()">
+          📥 Xuất báo cáo (Excel)
+        </button>
         <a class="nav-link-btn" id="openFuelSheetLink" href="#" target="_blank" style="background:#0f4c81; color:#fff; border-color:#0f4c81;">
           📑 Mở Google Sheet báo cáo
         </a>
@@ -732,8 +737,11 @@
         <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#15803d; color:#fff; border-color:#15803d;" onclick="syncConsumptionNow()">
           ⚡ Cập nhật từ Tong hop
         </button>
-        <a class="nav-link-btn" href="https://docs.google.com/spreadsheets/d/1IdNjlVyweCcrExWDceWWBi6NZc_g2MJ-QZ2S-4bDPO4/edit?gid=108074328#gid=108074328" target="_blank">
-          📑 Mở Google Sheet
+        <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#0f766e; color:#fff; border-color:#0f766e;" onclick="exportCombinedReportExcel()">
+          📥 Xuất báo cáo (Excel)
+        </button>
+        <a class="nav-link-btn" id="openConsSheetLink" href="https://docs.google.com/spreadsheets/d/1IdNjlVyweCcrExWDceWWBi6NZc_g2MJ-QZ2S-4bDPO4/edit?gid=108074328#gid=108074328" target="_blank" style="background:#0f4c81; color:#fff; border-color:#0f4c81;">
+          📑 Mở Google Sheet tiêu thụ
         </a>
         <button type="button" class="nav-link-btn" style="width:auto; margin:0;" onclick="loadConsumptionMatrix()">
           🔄 Tải lại
@@ -1027,7 +1035,107 @@
   function filterConsumptionRows() {
     if (consRawData) renderConsumptionTable(consRawData);
   }
+// ===== XUẤT BÁO CÁO GỘP EXCEL (.XLSX): 2 SHEET "Báo cáo nhiên liệu" & "Tiêu thụ nhiên liệu" =====
+  async function exportCombinedReportExcel() {
+    if (typeof XLSX === "undefined") {
+      alert("Thư viện xuất Excel chưa tải xong. Vui lòng kiểm tra kết nối mạng và thử lại!");
+      return;
+    }
 
+    const frMeta = document.getElementById("frMetaText");
+    const consMeta = document.getElementById("consUpdated");
+    const oldFrText = frMeta ? frMeta.textContent : "";
+    const oldConsText = consMeta ? consMeta.textContent : "";
+
+    if (frMeta) frMeta.textContent = "⏳ Đang chuẩn bị dữ liệu xuất Excel...";
+    if (consMeta) consMeta.textContent = "⏳ Đang chuẩn bị dữ liệu xuất Excel...";
+
+    try {
+      // 1. Tự động tải dữ liệu Tab 2 (Báo cáo nhiên liệu) nếu chưa có
+      if (!FR_DATA) {
+        await loadFuelReportData();
+      }
+      if (!FR_DATA) {
+        throw new Error("Không tải được dữ liệu Báo cáo nhiên liệu (Tab 2).");
+      }
+
+      // 2. Tự động tải dữ liệu Tab 3 (Tiêu thụ nhiên liệu) nếu chưa có
+      if (!consRawData) {
+        const sel = document.getElementById("consSheetSelect");
+        if (!sel || sel.options.length === 0) {
+          await initConsumptionTab();
+        } else {
+          await loadConsumptionMatrix();
+        }
+      }
+      if (!consRawData) {
+        throw new Error("Không tải được dữ liệu Tiêu thụ nhiên liệu (Tab 3).");
+      }
+
+      // 3. Tạo Workbook Excel mới
+      const wb = XLSX.utils.book_new();
+
+      // --- Sheet 1: "Báo cáo nhiên liệu" ---
+      const aoaFr = [];
+      const frHeader = ["STT", "Phương tiện", "WT", "Tổng"];
+      for (let d = 1; d <= FR_DATA.daysInMonth; d++) frHeader.push(d);
+      frHeader.push("Thành tiền", "Xuất IFS", "Chênh lệch", "Transaction ID");
+      aoaFr.push(frHeader);
+
+      (FR_DATA.rows || []).forEach(r => {
+        const row = [
+          r.stt,
+          r.name,
+          r.wt,
+          r.totalD === "" ? "" : Number(r.totalD)
+        ];
+        (r.days || []).forEach(v => row.push(v === "" ? "" : Number(v)));
+        row.push(
+          r.costAJ ? Number(r.costAJ) : "",
+          r.ifsQtyAK === "" ? "" : Number(r.ifsQtyAK),
+          r.diffAL === "" ? "" : Number(r.diffAL),
+          r.txIdsAM || ""
+        );
+        aoaFr.push(row);
+      });
+
+      const wsFr = XLSX.utils.aoa_to_sheet(aoaFr);
+      XLSX.utils.book_append_sheet(wb, wsFr, "Báo cáo nhiên liệu");
+
+      // --- Sheet 2: "Tiêu thụ nhiên liệu" ---
+      const aoaCons = [];
+      const consHeader = ["STT", "Phương tiện", "Chỉ số"];
+      (consRawData.dates || []).forEach(d => consHeader.push(d || ""));
+      aoaCons.push(consHeader);
+
+      const consTotal = ["", "TỔNG NGÀY", "Lít"];
+      (consRawData.totals || []).forEach(t => consTotal.push(t || ""));
+      aoaCons.push(consTotal);
+
+      (consRawData.rows || []).forEach(r => {
+        const row = [];
+        for (let c = 0; c < 34; c++) {
+          row.push(r[c] !== undefined ? r[c] : "");
+        }
+        aoaCons.push(row);
+      });
+
+      const wsCons = XLSX.utils.aoa_to_sheet(aoaCons);
+      XLSX.utils.book_append_sheet(wb, wsCons, "Tiêu thụ nhiên liệu");
+
+      // 4. Xuất file Excel tải về máy
+      const mLabel = FR_DATA.monthNum ? `T${FR_DATA.monthNum}_${FR_DATA.year || ""}` : "HHIT";
+      const fileName = `Bao_Cao_Nhien_Lieu_HHIT_${mLabel}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+
+      if (frMeta) frMeta.textContent = oldFrText;
+      if (consMeta) consMeta.textContent = oldConsText;
+    } catch (err) {
+      if (frMeta) frMeta.textContent = oldFrText;
+      if (consMeta) consMeta.textContent = oldConsText;
+      alert("Lỗi khi xuất báo cáo Excel: " + err.message);
+    }
+  }
   // ===== TAB 1: ĐIỀU KHIỂN & LẬP PHIẾU =====
   const ACTION_PROGRESS_STEPS = {
     sync: [
