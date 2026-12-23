@@ -326,6 +326,75 @@
       display: block;
       background: #f1f5f9;
     }
+    /* BẢNG TIÊU THỤ NHIÊN LIỆU */
+    .cons-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .cons-toolbar select, .cons-toolbar input {
+      width: auto;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .cons-wrap {
+      overflow: auto;
+      max-height: calc(100vh - 250px);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .cons-tbl {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+    }
+    .cons-tbl th, .cons-tbl td {
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 5px 7px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .cons-tbl thead th {
+      position: sticky;
+      top: 0;
+      background: #0f4c81;
+      color: #fff;
+      font-weight: 600;
+      text-align: center;
+      z-index: 10;
+    }
+    .cons-tbl tr.total-row td {
+      position: sticky;
+      top: 29px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      z-index: 9;
+    }
+    .cons-tbl .c-stt { position: sticky; left: 0; background: #fff; z-index: 5; text-align: center; min-width: 38px; }
+    .cons-tbl .c-veh { position: sticky; left: 38px; background: #fff; z-index: 5; text-align: left; font-weight: 600; min-width: 105px; }
+    .cons-tbl .c-lbl { position: sticky; left: 143px; background: #f8fafc; z-index: 5; text-align: left; min-width: 58px; color: #475569; }
+    .cons-tbl thead .c-stt, .cons-tbl thead .c-veh, .cons-tbl thead .c-lbl { z-index: 15; background: #0f4c81; }
+    .cons-tbl tr.total-row .c-stt, .cons-tbl tr.total-row .c-veh, .cons-tbl tr.total-row .c-lbl { z-index: 14; background: #dcfce7; }
+    .cons-tbl td.wt-wrap {
+      white-space: normal !important;
+      max-width: 130px;
+      word-break: break-word;
+      font-size: 10.5px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -348,6 +417,9 @@
       </button>
       <button class="nav-tab" id="tabBtnReport" onclick="switchMainTab('report')">
         📊 Báo cáo Nhiên liệu (FuelReport)
+      </button>
+      <button class="nav-tab" id="tabBtnCons" onclick="switchMainTab('cons')">
+        📈 Tiêu thụ Nhiên liệu
       </button>
     </div>
   </div>
@@ -456,7 +528,37 @@
       <iframe id="fuelReportFrame" class="report-frame" src="" title="Báo cáo Nhiên liệu HHIT"></iframe>
     </div>
   </div>
+<!-- TAB 3: TIÊU THỤ NHIÊN LIỆU (MA TRẬN TRỰC TIẾP TỪ GOOGLE SHEET) -->
+  <div id="paneCons" class="hidden">
+    <div class="cons-toolbar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong>Chọn tháng:</strong>
+        <select id="consSheetSelect" onchange="loadConsumptionMatrix()"></select>
+        <input type="text" id="consSearch" placeholder="Tìm xe (RTG, TT, SCBDPT...)" oninput="filterConsumptionRows()" style="min-width:190px;">
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="consUpdated" style="font-size:12px; color:#64748b;"></span>
+        <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#15803d; color:#fff; border-color:#15803d;" onclick="syncConsumptionNow()">
+          ⚡ Cập nhật từ Tong hop
+        </button>
+        <a class="nav-link-btn" href="https://docs.google.com/spreadsheets/d/1IdNjlVyweCcrExWDceWWBi6NZc_g2MJ-QZ2S-4bDPO4/edit?gid=108074328#gid=108074328" target="_blank">
+          📑 Mở Google Sheet
+        </a>
+        <button type="button" class="nav-link-btn" style="width:auto; margin:0;" onclick="loadConsumptionMatrix()">
+          🔄 Tải lại
+        </button>
+      </div>
+    </div>
 
+    <div class="cons-wrap">
+      <table class="cons-tbl" id="consTable">
+        <thead id="consThead"></thead>
+        <tbody id="consTbody">
+          <tr><td colspan="34" style="text-align:center; padding:24px; color:#64748b;">Bấm tải lại hoặc chọn tháng để xem dữ liệu.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 <script>
   // URL Web App /exec của hệ thống Điều khiển iGas & Phiếu
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx-mYaGCc9Ki2l33CaOgoLzOfvH78E1zbvCCXdDz_3kuHh620cP1t-hTbb8-GNtTv5uUA/exec";
@@ -465,24 +567,134 @@
   // Đường dẫn tới FuelReport.html (URL /exec của Web App Báo cáo)
   const FUEL_REPORT_URL = "https://script.google.com/macros/s/AKfycbwaaDKFEv33CTMNTpNvsHz7E0L16W2AY4-ch4yFvNeZWQCw6WhqITnFgXrtF5zC-8Rg/exec";
 
-  // >>> THÊM MỚI DÒNG NÀY (dán link Google Sheet file Báo cáo Nhiên liệu vào giữa dấu ngoặc kép) <<<
+  // >>> Google Sheet file Báo cáo Nhiên liệu vào giữa dấu ngoặc kép <<<
   const FUEL_REPORT_SHEET_URL = "https://docs.google.com/spreadsheets/d/17al7P8xF_R25H3Hpx0Az1WCdsDqfBgebGHBxZ_yy-3g/edit";
 
+  // >>> Google Sheet file Báo cáo tiêu thụ Nhiên liệu vào giữa dấu ngoặc kép <<<
+  const CONS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycby5IjkEB_YyVrgWaTM0H4XYyGaX9hCptcCQfy0NDGH4ngTjp3OR37A5rkcH2_oylrrQ/exec";
+  let consLoadedOnce = false;
+  let consRawData = null;
+
   let reportLoadedOnce = false;
+  // Cập nhật hàm switchMainTab để hỗ trợ 3 tab & giãn full 100% cho cả Tab 2 và Tab 3
   function switchMainTab(tabName) {
     const isControl = tabName === "control";
-    document.getElementById("paneControl").classList.toggle("hidden", !isControl);
-    document.getElementById("paneReport").classList.toggle("hidden", isControl);
-    document.getElementById("tabBtnControl").classList.toggle("active", isControl);
-    document.getElementById("tabBtnReport").classList.toggle("active", !isControl);
+    const isReport  = tabName === "report";
+    const isCons    = tabName === "cons";
 
-    // Giãn full 100% chiều ngang khi mở Tab Báo cáo
+    document.getElementById("paneControl").classList.toggle("hidden", !isControl);
+    document.getElementById("paneReport").classList.toggle("hidden", !isReport);
+    document.getElementById("paneCons").classList.toggle("hidden", !isCons);
+
+    document.getElementById("tabBtnControl").classList.toggle("active", isControl);
+    document.getElementById("tabBtnReport").classList.toggle("active", isReport);
+    document.getElementById("tabBtnCons").classList.toggle("active", isCons);
+
+    // Giãn 100% màn hình khi xem Tab Báo cáo hoặc Tab Tiêu thụ Nhiên liệu
     document.querySelector(".container").classList.toggle("wide-mode", !isControl);
 
-    if (!isControl && !reportLoadedOnce) {
+    if (isReport && !reportLoadedOnce) {
       document.getElementById("fuelReportFrame").src = FUEL_REPORT_URL;
       reportLoadedOnce = true;
     }
+    if (isCons && !consLoadedOnce) {
+      initConsumptionTab();
+      consLoadedOnce = true;
+    }
+  }
+
+  async function initConsumptionTab() {
+    const sel = document.getElementById("consSheetSelect");
+    try {
+      const resp = await fetch(CONS_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "get_sheets" })
+      });
+      const data = await resp.json();
+      if (data.success && Array.isArray(data.sheets)) {
+        sel.innerHTML = data.sheets.map(n => `<option value="${n}">${n}</option>`).join("");
+        loadConsumptionMatrix();
+      }
+    } catch (e) {
+      document.getElementById("consTbody").innerHTML = `<tr><td colspan="34" style="text-align:center;color:#b91c1c;padding:20px;">Chưa kết nối được Web App Báo cáo tiêu thụ: ${e.message}</td></tr>`;
+    }
+  }
+
+  async function loadConsumptionMatrix() {
+    const sheetName = document.getElementById("consSheetSelect").value;
+    const tbody = document.getElementById("consTbody");
+    tbody.innerHTML = `<tr><td colspan="34" style="text-align:center;padding:20px;color:#64748b;">Đang tải dữ liệu...</td></tr>`;
+    try {
+      const resp = await fetch(CONS_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "get_matrix", sheetName })
+      });
+      const data = await resp.json();
+      if (!data.success) {
+        tbody.innerHTML = `<tr><td colspan="34" style="text-align:center;color:#b91c1c;padding:20px;">${data.message}</td></tr>`;
+        return;
+      }
+      consRawData = data;
+      document.getElementById("consUpdated").textContent = "Cập nhật: " + data.updatedAt;
+      renderConsumptionTable(data);
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="34" style="text-align:center;color:#b91c1c;padding:20px;">Lỗi tải dữ liệu: ${e.message}</td></tr>`;
+    }
+  }
+
+  async function syncConsumptionNow() {
+    const sheetName = document.getElementById("consSheetSelect").value;
+    if (!confirm(`Cập nhật dữ liệu mới từ "Tong hop" vào sheet "${sheetName}"?`)) return;
+    document.getElementById("consUpdated").textContent = "⏳ Đang đồng bộ...";
+    try {
+      const resp = await fetch(CONS_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "sync_consumption", sheetName })
+      });
+      const data = await resp.json();
+      alert(data.message || "Hoàn tất!");
+      loadConsumptionMatrix();
+    } catch (e) {
+      alert("Lỗi đồng bộ: " + e.message);
+    }
+  }
+
+  function renderConsumptionTable(data) {
+    const thead = document.getElementById("consThead");
+    const tbody = document.getElementById("consTbody");
+    const keyword = (document.getElementById("consSearch").value || "").trim().toLowerCase();
+
+    let h = `<tr><th class="c-stt">STT</th><th class="c-veh">Phương tiện</th><th class="c-lbl">Chỉ số</th>`;
+    data.dates.forEach(d => { h += `<th>${d || ""}</th>`; });
+    h += `</tr>`;
+    thead.innerHTML = h;
+
+    let b = `<tr class="total-row"><td class="c-stt"></td><td class="c-veh">TỔNG NGÀY</td><td class="c-lbl">Lít</td>`;
+    data.totals.forEach(t => { b += `<td>${t || ""}</td>`; });
+    b += `</tr>`;
+
+    let lastVeh = "";
+    data.rows.forEach(r => {
+      const veh = (r[1] || "").trim();
+      if (veh) lastVeh = veh;
+      if (keyword && !lastVeh.toLowerCase().includes(keyword)) return;
+
+      const isWt = String(r[2] || "").toLowerCase().includes("wt");
+      b += `<tr><td class="c-stt">${r[0] || ""}</td><td class="c-veh">${r[1] || ""}</td><td class="c-lbl">${r[2] || ""}</td>`;
+      for (let c = 3; c < 34; c++) {
+        b += `<td class="${isWt ? "wt-wrap" : ""}">${r[c] || ""}</td>`;
+      }
+      b += `</tr>`;
+    });
+
+    tbody.innerHTML = b;
+  }
+
+  function filterConsumptionRows() {
+    if (consRawData) renderConsumptionTable(consRawData);
   }
 
   function reloadFuelReport() {
