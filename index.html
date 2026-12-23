@@ -275,10 +275,11 @@
     <div class="card amber">
       <div>
         <h2>3. Xuất file in ấn / lưu trữ</h2>
-        <label for="exportSheetName">Tên tab cần in PDF lẻ (VD: YC22.12):</label>
-        <input type="text" id="exportSheetName" placeholder="Nhập tên 1 tab phiếu trên Google Sheet" style="margin-bottom:10px;">
-        <button class="btn-amber" onclick="exportSinglePdf()">
-          🖨️ Tải file PDF chuẩn A4 (1 tab)
+        <div class="hint">
+          Tự động quét và gộp <b>tất cả</b> các tab phiếu hiện có (<code>YC...</code> &amp; <code>YCAM...</code>) thành <b>1 file PDF chuẩn A4 duy nhất</b> để tải về in ngay (không xóa tab trên Sheet).
+        </div>
+        <button class="btn-amber" onclick="exportAllMergedPdf()">
+          🖨️ Tải file PDF chuẩn A4 (Gộp tất cả phiếu)
         </button>
       </div>
 
@@ -292,7 +293,6 @@
         </button>
       </div>
     </div>
-  </div>
 
   <!-- DANH SÁCH PHIẾU VỪA TẠO -->
   <div class="slips-result" id="slipsResultBox">
