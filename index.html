@@ -262,8 +262,8 @@
           </div>
         </div>
         <div class="hint">
-          - Giữ nguyên khung 27 dòng chuẩn đồng bộ, tự dồn các ngày ít xe vào chung 1 trang.<br>
-          - Tự tách riêng <b>Bảo dưỡng PT, MAT01, MAT02</b> sang mẫu <b>TempAM</b> (<code>YCAM...</code>), các xe khác dùng <b>TempOps</b> (<code>YC...</code>).
+          • Giữ nguyên khung 27 dòng chuẩn đồng bộ, tự dồn các ngày ít xe vào chung 1 trang.<br>
+          • Tự tách riêng <b>Bảo dưỡng PT, MAT01, MAT02</b> sang mẫu <b>TempAM</b> (<code>YCAM...</code>), các xe khác dùng <b>TempOps</b> (<code>YC...</code>).
         </div>
       </div>
       <button class="btn-success" onclick="createSlipsRange()">
@@ -276,7 +276,7 @@
       <div>
         <h2>3. Xuất file in ấn / lưu trữ</h2>
         <div class="hint">
-          Tự động quét và gộp <b>tất cả</b> các tab phiếu hiện có (<code>YC...</code> &amp; <code>YCAM...</code>) thành <b>1 file PDF chuẩn A4 duy nhất</b> để tải về in ngay (không xóa tab trên Sheet).
+          Tự động quét và gộp <b>tất cả</b> các tab phiếu hiện có (<code>YC...</code> &amp; <code>YCAM...</code>) thành <b>1 file PDF chuẩn A4 duy nhất</b> để tải về in ngay (giữ nguyên các tab trên Sheet).
         </div>
         <button class="btn-amber" onclick="exportAllMergedPdf()">
           🖨️ Tải file PDF chuẩn A4 (Gộp tất cả phiếu)
@@ -293,10 +293,11 @@
         </button>
       </div>
     </div>
+  </div>
 
   <!-- DANH SÁCH PHIẾU VỪA TẠO -->
   <div class="slips-result" id="slipsResultBox">
-    <h3>📋 Danh sách phiếu vừa tạo (bấm để tải PDF chuẩn A4):</h3>
+    <h3>📋 Danh sách phiếu vừa tạo (bấm để tải lẻ từng PDF chuẩn A4):</h3>
     <div class="slip-list" id="slipList"></div>
   </div>
 
@@ -329,9 +330,14 @@
       { sec: 35, text: "AppSheet đang xử lý hàng đợi nhiều dòng — hệ thống vẫn đang chạy bình thường..." }
     ],
     create_slips_range: [
-      { sec: 0,  text: "Đang tổng hợp số liệu từ iGas_Order & iGas_His theo khoảng ngày..." },
+      { sec: 0,  text: "Đang tổng hợp số liệu từ Tong hop & iGas_Order theo khoảng ngày..." },
       { sec: 3,  text: "Đang tách nhóm Khai thác (Ops) & Bảo dưỡng/Vật tư (AM), dồn trang 27 dòng..." },
       { sec: 7,  text: "Đang khởi tạo các tab phiếu yêu cầu & định dạng trang in A4..." }
+    ],
+    export_merged_pdf: [
+      { sec: 0,  text: "Đang quét tất cả các tab phiếu YC... và YCAM... trên Google Sheet..." },
+      { sec: 3,  text: "Đang kết xuất và gộp toàn bộ phiếu vào 1 file PDF chuẩn A4..." },
+      { sec: 8,  text: "Đang nén dữ liệu PDF & khôi phục trạng thái bảng tính..." }
     ],
     export_all_slips_cleanup: [
       { sec: 0,  text: "Đang quét toàn bộ các tab phiếu YC... và YCAM... trên Google Sheet..." },
@@ -484,13 +490,21 @@
 
         if (action === "create_slips_range" && Array.isArray(data.slips)) {
           renderSlipsList(data.slips);
-          if (data.slips.length > 0) {
-            document.getElementById("exportSheetName").value = data.slips[0].name;
-          }
         }
 
         if (action === "export" && data.url) {
           window.open(data.url, "_blank");
+        }
+
+        if (action === "export_merged_pdf") {
+          const b64 = data.base64 || data.base64Data;
+          const outName = data.fileName || "Phieu_Yeu_Cau_Nhien_Lieu_HHIT.pdf";
+          if (b64) {
+            downloadBase64File(b64, outName, "application/pdf");
+            appendLog(`   ↳ Đã tự động tải xuống tệp PDF gộp: ${outName}`, "ok");
+          } else {
+            appendLog("⚠️ Máy chủ phản hồi thành công nhưng không kèm dữ liệu PDF.", "err");
+          }
         }
 
         if (action === "export_all_slips_cleanup") {
@@ -506,7 +520,6 @@
             appendLog("⚠️ Máy chủ phản hồi thành công nhưng không kèm dữ liệu tệp Excel.", "err");
           }
           document.getElementById("slipsResultBox").style.display = "none";
-          document.getElementById("exportSheetName").value = "";
         }
       } else {
         appendLog("❌ " + (data.message || "Có lỗi xảy ra."), "err");
@@ -521,16 +534,14 @@
     }
   }
 
-  function downloadBase64Xlsx(base64, fileName) {
+  function downloadBase64File(base64, fileName, mimeType) {
     const byteChars = atob(base64);
     const byteNumbers = new Array(byteChars.length);
     for (let i = 0; i < byteChars.length; i++) {
       byteNumbers[i] = byteChars.charCodeAt(i);
     }
     const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    });
+    const blob = new Blob([byteArray], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -539,6 +550,14 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
+  function downloadBase64Xlsx(base64, fileName) {
+    downloadBase64File(
+      base64,
+      fileName,
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
   }
 
   function createSlipsRange() {
@@ -579,13 +598,8 @@
     box.style.display = "block";
   }
 
-  function exportSinglePdf() {
-    const sheetName = document.getElementById("exportSheetName").value.trim();
-    if (!sheetName) {
-      appendLog("Vui lòng nhập tên tab cần in PDF (VD: YC22.12 hoặc YCAM22.12)!", "err");
-      return;
-    }
-    callApi("export", { sheetName, format: "pdf" });
+  function exportAllMergedPdf() {
+    callApi("export_merged_pdf");
   }
 
   function exportAllSlipsAndCleanup() {
