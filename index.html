@@ -24,48 +24,120 @@
       --muted: #64748b;
       --border: #cbd5e1;
     }
+
     * { box-sizing: border-box; }
+    .hidden { display: none !important; }
+
     body {
       font-family: 'Segoe UI', Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 20px 14px;
+      padding: 16px 14px 28px;
     }
-    .container { max-width: 980px; margin: 0 auto; }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    /* HEADER */
     .header {
       background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%);
       color: #fff;
-      padding: 18px 22px;
-      border-radius: 10px;
-      margin-bottom: 18px;
+      padding: 16px 22px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(15, 76, 129, 0.18);
+    }
+    .header h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+    .header p { margin: 4px 0 0 0; font-size: 12.5px; opacity: 0.88; }
+    .badge {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* NAV TABS */
+    .nav-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.18);
+      margin-bottom: 14px;
     }
-    .header h1 { margin: 0; font-size: 18px; }
-    .header p { margin: 4px 0 0 0; font-size: 12.5px; opacity: 0.88; }
-    .badge {
-      background: rgba(255,255,255,0.16);
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 12px;
+    .nav-tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .nav-tab {
+      width: auto;
+      margin: 0;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #334155;
+      font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
     }
+    .nav-tab:hover { color: #0f172a; }
+    .nav-tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .nav-link-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+
+    /* GRID 3 KHỐI */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 16px;
     }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+    }
+
     .card {
       background: var(--card);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 16px 18px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      border: 1px solid #e2e8f0;
       border-top: 4px solid var(--primary);
       display: flex;
       flex-direction: column;
@@ -75,12 +147,14 @@
     .card.amber { border-top-color: var(--amber); }
     .card h2 {
       margin: 0 0 10px 0;
-      font-size: 14.5px;
+      font-size: 14px;
       text-transform: uppercase;
+      letter-spacing: 0.3px;
       color: var(--primary);
     }
     .card.green h2 { color: var(--success); }
     .card.amber h2 { color: var(--amber); }
+
     label {
       display: block;
       font-size: 12px;
@@ -101,27 +175,29 @@
       border-radius: 6px;
       font-size: 13px;
       background: #fff;
+      color: var(--text);
     }
     .hint {
-      font-size: 11.5px;
+      font-size: 11.8px;
       color: var(--muted);
       background: #f8fafc;
       border: 1px dashed #cbd5e1;
-      padding: 7px 9px;
+      padding: 8px 10px;
       border-radius: 6px;
       margin-bottom: 10px;
-      line-height: 1.45;
+      line-height: 1.48;
     }
     .divider {
       border: 0;
       border-top: 1px dashed #cbd5e1;
       margin: 10px 0;
     }
+
     button {
       width: 100%;
       padding: 9.5px 12px;
       border: none;
-      border-radius: 6px;
+      border-radius: 7px;
       font-weight: 600;
       font-size: 12.8px;
       cursor: pointer;
@@ -147,6 +223,7 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-danger:hover { background: var(--danger-hover); }
 
+    /* DANH SÁCH PHIẾU */
     .slips-result {
       display: none;
       background: #fff;
@@ -154,6 +231,7 @@
       padding: 14px 18px;
       margin-bottom: 16px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
       border-left: 4px solid var(--success);
     }
     .slips-result h3 { margin: 0 0 10px 0; font-size: 14px; color: var(--success); }
@@ -187,131 +265,231 @@
       white-space: nowrap;
     }
 
+    /* LOG PANEL */
     .log-panel {
       background: #0f172a;
       color: #e2e8f0;
-      border-radius: 8px;
-      padding: 14px;
+      border-radius: 10px;
+      padding: 14px 16px;
       font-family: Consolas, monospace;
       font-size: 12.5px;
-      min-height: 120px;
-      max-height: 250px;
+      min-height: 130px;
+      max-height: 260px;
       overflow-y: auto;
-      line-height: 1.5;
+      line-height: 1.55;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.25);
     }
     .log-ok { color: #4ade80; }
     .log-err { color: #f87171; }
     .log-info { color: #38bdf8; }
     .quick-links { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
     .quick-links a {
-      display: inline-block; padding: 7px 12px;
-      background: #0f4c81; color: #fff;
-      text-decoration: none; border-radius: 5px;
-      font-size: 12.5px; font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: #0f4c81;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* TAB BÁO CÁO (IFRAME) */
+    .report-shell {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    .report-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .report-frame {
+      width: 100%;
+      height: calc(100vh - 205px);
+      min-height: 620px;
+      border: none;
+      display: block;
+      background: #f1f5f9;
     }
   </style>
 </head>
 <body>
 
 <div class="container">
+  <!-- HEADER -->
   <div class="header">
     <div>
-      <h1>⛽ HỆ THỐNG ĐIỀU KHIỂN NHIÊN LIỆU & PHIẾU YÊU CẦU — HHIT</h1>
-      <p>Đồng bộ iGas • AppSheet Trụ 1 & Trụ 2 • IFS Cloud (Inv_Trans) • Tự động lập phiếu Ops & AM</p>
+      <h1>⛽ HỆ THỐNG ĐIỀU KHIỂN NHIÊN LIỆU &amp; PHIẾU YÊU CẦU — HHIT</h1>
+      <p>Đồng bộ iGas • AppSheet Trụ 1 &amp; Trụ 2 • IFS Cloud (Inv_Trans) • Tự động lập phiếu Ops &amp; AM • Báo cáo Nhiên liệu</p>
     </div>
     <div class="badge" id="connBadge">Đang kết nối hệ thống...</div>
   </div>
 
-  <!-- 3 KHỐI CHỨC NĂNG VẬN HÀNH -->
-  <div class="grid">
-    <!-- KHỐI 1: ĐỒNG BỘ DỮ LIỆU iGas & IFS -->
-    <div class="card">
-      <div>
-        <h2>1. Đồng bộ dữ liệu iGas & IFS</h2>
-        <p style="font-size:12px; color:var(--muted); margin:0 0 10px 0;">
-          Tải lượt bơm mới vào <b>iGas_His</b> (chống trùng cột D), phiếu mới vào <b>iGas_Order</b> (chống trùng cột B) và đẩy lên <b>AppSheet</b>.
-        </p>
-        <button class="btn-primary" onclick="callApi('sync')">
-          ⚡ Đồng bộ iGas &rarr; Sheet &amp; AppSheet
-        </button>
-        <button class="btn-outline-blue" onclick="callApi('push_his')">
-          📤 Chỉ đẩy dòng mới từ iGas_His sang AppSheet
-        </button>
-      </div>
-
-      <div>
-        <hr class="divider">
-        <button class="btn-teal" onclick="triggerIfsSync()">
-          🔄 Đồng bộ IFS Cloud &rarr; Inv_Trans
-        </button>
-      </div>
-    </div>
-
-    <!-- KHỐI 2: TẠO PHIẾU TỪ NGÀY ĐẾN NGÀY -->
-    <div class="card green">
-      <div>
-        <h2>2. Tạo phiếu yêu cầu cấp nhiên liệu</h2>
-        <div class="date-row">
-          <div>
-            <label for="startDate">Từ ngày:</label>
-            <input type="date" id="startDate">
-          </div>
-          <div>
-            <label for="endDate">Đến ngày:</label>
-            <input type="date" id="endDate">
-          </div>
-        </div>
-        <div class="hint">
-          • Giữ nguyên khung 27 dòng chuẩn đồng bộ, tự dồn các ngày ít xe vào chung 1 trang.<br>
-          • Tự tách riêng <b>Bảo dưỡng PT, MAT01, MAT02</b> sang mẫu <b>TempAM</b> (<code>YCAM...</code>), các xe khác dùng <b>TempOps</b> (<code>YC...</code>).
-        </div>
-      </div>
-      <button class="btn-success" onclick="createSlipsRange()">
-        📄 Tạo phiếu yêu cầu theo khoảng ngày
+  <!-- THANH TAB ĐIỀU HƯỚNG -->
+  <div class="nav-bar">
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tabBtnControl" onclick="switchMainTab('control')">
+        ⚙️ Điều khiển &amp; Lập phiếu
+      </button>
+      <button class="nav-tab" id="tabBtnReport" onclick="switchMainTab('report')">
+        📊 Báo cáo Nhiên liệu (FuelReport)
       </button>
     </div>
-
-    <!-- KHỐI 3: XUẤT FILE IN ẤN / LƯU TRỮ -->
-    <div class="card amber">
-      <div>
-        <h2>3. Xuất file in ấn / lưu trữ</h2>
-        <div class="hint">
-          Tự động quét và gộp <b>tất cả</b> các tab phiếu hiện có (<code>YC...</code> &amp; <code>YCAM...</code>) thành <b>1 file PDF chuẩn A4 duy nhất</b> để tải về in ngay (giữ nguyên các tab trên Sheet).
-        </div>
-        <button class="btn-amber" onclick="exportAllMergedPdf()">
-          🖨️ Tải file PDF chuẩn A4 (Gộp tất cả phiếu)
-        </button>
-      </div>
-
-      <div>
-        <hr class="divider">
-        <div class="hint" style="margin-bottom:8px;">
-          Gộp <b>tất cả</b> các tab phiếu (<code>YC...</code> &amp; <code>YCAM...</code>) thành <b>1 file Excel (.xlsx)</b> lưu trữ và tự động xóa sạch các tab phiếu trên Google Sheet.
-        </div>
-        <button class="btn-danger" onclick="exportAllSlipsAndCleanup()">
-          📦 Tải toàn bộ phiếu Excel (.xlsx) &amp; Xóa tab
-        </button>
-      </div>
+    <div class="nav-actions">
+      <a class="nav-link-btn" id="openReportNewTab" href="FuelReport.html" target="_blank">
+        ↗ Mở Báo cáo ở tab mới
+      </a>
     </div>
   </div>
 
-  <!-- DANH SÁCH PHIẾU VỪA TẠO -->
-  <div class="slips-result" id="slipsResultBox">
-    <h3>📋 Danh sách phiếu vừa tạo (bấm để tải lẻ từng PDF chuẩn A4):</h3>
-    <div class="slip-list" id="slipList"></div>
+  <!-- TAB 1: ĐIỀU KHIỂN & LẬP PHIẾU -->
+  <div id="paneControl">
+    <div class="grid">
+      <!-- KHỐI 1: ĐỒNG BỘ DỮ LIỆU iGas & IFS -->
+      <div class="card">
+        <div>
+          <h2>1. Đồng bộ dữ liệu iGas &amp; IFS</h2>
+          <p style="font-size:12px; color:var(--muted); margin:0 0 10px 0; line-height:1.45;">
+            Tải lượt bơm mới vào <b>iGas_His</b> (chống trùng cột D), phiếu mới vào <b>iGas_Order</b> (chống trùng cột B) và đẩy lên <b>AppSheet</b>.
+          </p>
+          <button class="btn-primary" onclick="callApi('sync')">
+            ⚡ Đồng bộ iGas &rarr; Sheet &amp; AppSheet
+          </button>
+          <button class="btn-outline-blue" onclick="callApi('push_his')">
+            📤 Chỉ đẩy dòng mới từ iGas_His sang AppSheet
+          </button>
+        </div>
+
+        <div>
+          <hr class="divider">
+          <button class="btn-teal" onclick="triggerIfsSync()">
+            🔄 Đồng bộ IFS Cloud &rarr; Inv_Trans
+          </button>
+        </div>
+      </div>
+
+      <!-- KHỐI 2: TẠO PHIẾU TỪ NGÀY ĐẾN NGÀY -->
+      <div class="card green">
+        <div>
+          <h2>2. Tạo phiếu yêu cầu cấp nhiên liệu</h2>
+          <div class="date-row">
+            <div>
+              <label for="startDate">Từ ngày:</label>
+              <input type="date" id="startDate">
+            </div>
+            <div>
+              <label for="endDate">Đến ngày:</label>
+              <input type="date" id="endDate">
+            </div>
+          </div>
+          <div class="hint">
+            • Giữ nguyên khung 27 dòng chuẩn đồng bộ, tự dồn các ngày ít xe vào chung 1 trang.<br>
+            • Tự tách riêng <b>Bảo dưỡng PT, MAT01, MAT02</b> sang mẫu <b>TempAM</b> (<code>YCAM...</code>), các xe khác dùng <b>TempOps</b> (<code>YC...</code>).
+          </div>
+        </div>
+        <button class="btn-success" onclick="createSlipsRange()">
+          📄 Tạo phiếu yêu cầu theo khoảng ngày
+        </button>
+      </div>
+
+      <!-- KHỐI 3: XUẤT FILE IN ẤN / LƯU TRỮ -->
+      <div class="card amber">
+        <div>
+          <h2>3. Xuất file in ấn / lưu trữ</h2>
+          <div class="hint">
+            Tự động quét và gộp <b>tất cả</b> các tab phiếu hiện có (<code>YC...</code> &amp; <code>YCAM...</code>) thành <b>1 file PDF chuẩn A4 duy nhất</b> để tải về in ngay (giữ nguyên các tab trên Sheet).
+          </div>
+          <button class="btn-amber" onclick="exportAllMergedPdf()">
+            🖨️ Tải file PDF chuẩn A4 (Gộp tất cả phiếu)
+          </button>
+        </div>
+
+        <div>
+          <hr class="divider">
+          <div class="hint" style="margin-bottom:8px;">
+            Gộp <b>tất cả</b> các tab phiếu (<code>YC...</code> &amp; <code>YCAM...</code>) thành <b>1 file Excel (.xlsx)</b> lưu trữ và tự động xóa sạch các tab phiếu trên Google Sheet.
+          </div>
+          <button class="btn-danger" onclick="exportAllSlipsAndCleanup()">
+            📦 Tải toàn bộ phiếu Excel (.xlsx) &amp; Xóa tab
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DANH SÁCH PHIẾU VỪA TẠO -->
+    <div class="slips-result" id="slipsResultBox">
+      <h3>📋 Danh sách phiếu vừa tạo (bấm để tải lẻ từng PDF chuẩn A4):</h3>
+      <div class="slip-list" id="slipList"></div>
+    </div>
+
+    <!-- NHẬT KÝ HOẠT ĐỘNG -->
+    <div class="log-panel" id="logPanel">
+      <div class="log-info">▶ Đang khởi tạo kết nối tới hệ thống dữ liệu...</div>
+    </div>
+    <div class="quick-links" id="quickLinks"></div>
   </div>
 
-  <!-- NHẬT KÝ HOẠT ĐỘNG -->
-  <div class="log-panel" id="logPanel">
-    <div class="log-info">▶ Đang khởi tạo kết nối tới hệ thống dữ liệu...</div>
+  <!-- TAB 2: BÁO CÁO NHIÊN LIỆU (FuelReport.html) -->
+  <div id="paneReport" class="hidden">
+    <div class="report-shell">
+      <div class="report-toolbar">
+        <span>📊 Báo cáo Tiêu thụ Nhiên liệu &amp; Đối chiếu IFS (FuelReport.html)</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="nav-link-btn" style="width:auto; margin:0;" onclick="reloadFuelReport()">
+            🔄 Tải lại báo cáo
+          </button>
+          <a class="nav-link-btn" id="openReportToolbarLink" href="FuelReport.html" target="_blank">
+            ↗ Toàn màn hình
+          </a>
+        </div>
+      </div>
+      <iframe id="fuelReportFrame" class="report-frame" src="" title="Báo cáo Nhiên liệu HHIT"></iframe>
+    </div>
   </div>
-  <div class="quick-links" id="quickLinks"></div>
 </div>
 
 <script>
-  // DÁN ĐÚNG URL WEB APP /exec CỦA BẠN VÀO DÒNG DƯỚI ĐÂY
+  // URL Web App /exec của hệ thống Điều khiển iGas & Phiếu
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx-mYaGCc9Ki2l33CaOgoLzOfvH78E1zbvCCXdDz_3kuHh620cP1t-hTbb8-GNtTv5uUA/exec";
   const GAS_API_TOKEN  = "HHIT_FUEL_2026";
+
+  // Đường dẫn tới FuelReport.html (có thể để "FuelReport.html" nếu cùng repo GitHub, hoặc dán URL /exec của Web App Báo cáo)
+  const FUEL_REPORT_URL = "https://script.google.com/macros/s/AKfycbwaaDKFEv33CTMNTpNvsHz7E0L16W2AY4-ch4yFvNeZWQCw6WhqITnFgXrtF5zC-8Rg/exec";
+
+  let reportLoadedOnce = false;
+
+  function switchMainTab(tabName) {
+    const isControl = tabName === "control";
+    document.getElementById("paneControl").classList.toggle("hidden", !isControl);
+    document.getElementById("paneReport").classList.toggle("hidden", isControl);
+    document.getElementById("tabBtnControl").classList.toggle("active", isControl);
+    document.getElementById("tabBtnReport").classList.toggle("active", !isControl);
+
+    if (!isControl && !reportLoadedOnce) {
+      document.getElementById("fuelReportFrame").src = FUEL_REPORT_URL;
+      reportLoadedOnce = true;
+    }
+  }
+
+  function reloadFuelReport() {
+    const frame = document.getElementById("fuelReportFrame");
+    frame.src = FUEL_REPORT_URL;
+    reportLoadedOnce = true;
+  }
 
   // Diễn giải chi tiết các bước chạy ngầm theo tên lệnh và thời gian trôi qua
   const ACTION_PROGRESS_STEPS = {
@@ -356,6 +534,8 @@
     const today = new Date();
     document.getElementById("startDate").valueAsDate = today;
     document.getElementById("endDate").valueAsDate = today;
+    document.getElementById("openReportNewTab").href = FUEL_REPORT_URL;
+    document.getElementById("openReportToolbarLink").href = FUEL_REPORT_URL;
     callApi("status", {}, true);
   });
 
@@ -436,7 +616,7 @@
   }
 
   function setAllButtonsDisabled(state) {
-    document.querySelectorAll("button").forEach(b => b.disabled = state);
+    document.querySelectorAll("#paneControl button").forEach(b => b.disabled = state);
   }
 
   function appendLog(msg, type = "info") {
