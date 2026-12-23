@@ -80,6 +80,7 @@
       padding: 4px;
       border-radius: 10px;
       gap: 4px;
+      flex-wrap: wrap;
     }
     .nav-tab {
       width: auto;
@@ -297,35 +298,153 @@
       font-weight: 600;
     }
 
-    /* TAB BÁO CÁO (IFRAME) */
-    .report-shell {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    /* ===== TAB 2: BÁO CÁO NHIÊN LIỆU (TÍCH HỢP TRỰC TIẾP, KHÔNG IFRAME) ===== */
+    .fr-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .report-toolbar {
+    .fr-kpi-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .fr-kpi-label { font-size: 11.5px; color: #64748b; font-weight: 600; }
+    .fr-kpi-val { font-size: 18px; font-weight: 700; color: #1e3a8a; margin-top: 4px; }
+    .fr-kpi-card.warn { border-color: #fdba74; background: #fff7ed; }
+    .fr-kpi-card.warn .fr-kpi-val { color: #c2410c; }
+
+    .fr-subtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fr-subtab {
+      width: auto;
+      margin: 0;
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #334155;
+      font-size: 13px;
+    }
+    .fr-subtab.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .fr-pill {
+      background: #ea580c;
+      color: #fff;
+      border-radius: 99px;
+      padding: 1px 7px;
+      font-size: 11px;
+      margin-left: 5px;
+    }
+
+    .fr-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+      justify-content: space-between;
+      background: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .fr-toolbar-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .fr-toolbar select, .fr-toolbar input[type="text"] {
+      width: auto;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .fr-seg { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 8px; }
+    .fr-seg-btn {
+      width: auto;
+      margin: 0;
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+    .fr-seg-btn.active {
+      background: #fff;
+      color: #1e3a8a;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .fr-table-wrap {
+      overflow: auto;
+      max-height: calc(100vh - 280px);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+    }
+    table.fr-tbl {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+      font-size: 12px;
+    }
+    table.fr-tbl th, table.fr-tbl td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 7px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    table.fr-tbl thead th {
+      position: sticky;
+      top: 0;
+      background: #e9eef6;
+      z-index: 10;
+      font-weight: 700;
+      text-align: center;
+      color: #0f172a;
+    }
+    .fr-sc1 { position: sticky; left: 0; background: #fff; z-index: 5; text-align: center !important; width: 38px; min-width: 38px; max-width: 38px; }
+    .fr-sc2 { position: sticky; left: 38px; background: #fff; z-index: 5; text-align: left !important; width: 155px; min-width: 155px; max-width: 155px; font-weight: 600; }
+    .fr-sc3 {
+      position: sticky; left: 193px; background: #fff; z-index: 5;
+      text-align: center !important;
+      width: 115px; min-width: 115px; max-width: 115px;
+      white-space: normal !important;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+      font-size: 11px;
+    }
+    .fr-sc4 { position: sticky; left: 308px; background: #f8fafc; z-index: 5; font-weight: 700; width: 64px; min-width: 64px; max-width: 64px; color: #1e3a8a; }
+    thead .fr-sc1, thead .fr-sc2, thead .fr-sc3, thead .fr-sc4 { z-index: 15; background: #e9eef6 !important; }
+
+    .fr-diff-cell {
+      background: #fff7ed !important;
+      color: #c2410c !important;
+      font-weight: 700;
+    }
+    table.fr-tbl tbody tr:hover > td { background: #e0f2fe !important; }
+
+    table.fr-diff-tbl { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 650px; background: #fff; }
+    table.fr-diff-tbl th, table.fr-diff-tbl td { border-bottom: 1px solid #e2e8f0; padding: 9px 10px; text-align: left; }
+    table.fr-diff-tbl th { background: #f8fafc; color: #334155; font-weight: 700; }
+
+    .fr-day-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 14px;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
       font-size: 13px;
-      font-weight: 600;
-      color: var(--primary);
     }
-    .report-frame {
-      width: 100%;
-      height: calc(100vh - 205px);
-      min-height: 620px;
-      border: none;
-      display: block;
-      background: #f1f5f9;
-    }
+    .fr-day-row:last-child { border-bottom: none; }
+    .fr-chip { background: #dbeafe; color: #1e40af; padding: 3px 9px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+
     /* BẢNG TIÊU THỤ NHIÊN LIỆU */
     .cons-toolbar {
       display: flex;
@@ -511,24 +630,96 @@
     <div class="quick-links" id="quickLinks"></div>
   </div>
 
-  <!-- TAB 2: BÁO CÁO NHIÊN LIỆU (FuelReport.html) -->
+  <!-- TAB 2: BÁO CÁO NHIÊN LIỆU (TÍCH HỢP TRỰC TIẾP, KHÔNG IFRAME) -->
   <div id="paneReport" class="hidden">
-    <div class="report-shell">
-      <div class="report-toolbar">
-        <span>📊 Báo cáo Tiêu thụ Nhiên liệu &amp; Đối chiếu IFS</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a class="nav-link-btn" id="openFuelSheetLink" href="#" target="_blank" style="background:#0f4c81; color:#fff; border-color:#0f4c81;">
-            📑 Mở Google Sheet báo cáo
-          </a>
-          <button type="button" class="nav-link-btn" style="width:auto; margin:0;" onclick="reloadFuelReport()">
-            🔄 Tải lại báo cáo
-          </button>
+    <div class="fr-kpi-grid">
+      <div class="fr-kpi-card"><div class="fr-kpi-label">Tồn đầu tháng</div><div class="fr-kpi-val" id="frKpiOpen">-</div></div>
+      <div class="fr-kpi-card"><div class="fr-kpi-label">Nhập trong tháng</div><div class="fr-kpi-val" id="frKpiImport">-</div></div>
+      <div class="fr-kpi-card"><div class="fr-kpi-label">Tổng xuất xe</div><div class="fr-kpi-val" id="frKpiExport">-</div></div>
+      <div class="fr-kpi-card"><div class="fr-kpi-label">Tồn cuối tháng</div><div class="fr-kpi-val" id="frKpiClose">-</div></div>
+      <div class="fr-kpi-card warn"><div class="fr-kpi-label">Số dòng lệch IFS</div><div class="fr-kpi-val" id="frKpiDiff">0</div></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <div class="fr-subtabs">
+        <button type="button" class="fr-subtab active" id="frTabBtnMatrix" onclick="switchFrSubTab('matrix')">
+          1. Báo Cáo Chi Tiết
+        </button>
+        <button type="button" class="fr-subtab" id="frTabBtnDiff" onclick="switchFrSubTab('diff')">
+          2. Đối Chiếu Lệch IFS <span id="frDiffBadge" class="fr-pill hidden">0</span>
+        </button>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="frMetaText" style="font-size:12px; color:#64748b;"></span>
+        <a class="nav-link-btn" id="openFuelSheetLink" href="#" target="_blank" style="background:#0f4c81; color:#fff; border-color:#0f4c81;">
+          📑 Mở Google Sheet báo cáo
+        </a>
+        <button type="button" class="nav-link-btn" style="width:auto; margin:0;" onclick="loadFuelReportData()">
+          🔄 Tải lại báo cáo
+        </button>
+      </div>
+    </div>
+
+    <div class="fr-toolbar">
+      <div class="fr-toolbar-left">
+        <div>
+          <label for="frSelMonth">Tháng</label>
+          <select id="frSelMonth" onchange="loadFuelReportData()">
+            <option value="Jan">Tháng 1 (Jan)</option><option value="Feb">Tháng 2 (Feb)</option>
+            <option value="Mar">Tháng 3 (Mar)</option><option value="Apr">Tháng 4 (Apr)</option>
+            <option value="May">Tháng 5 (May)</option><option value="Jun">Tháng 6 (Jun)</option>
+            <option value="Jul">Tháng 7 (Jul)</option><option value="Aug">Tháng 8 (Aug)</option>
+            <option value="Sep">Tháng 9 (Sep)</option><option value="Oct">Tháng 10 (Oct)</option>
+            <option value="Nov">Tháng 11 (Nov)</option><option value="Dec" selected>Tháng 12 (Dec)</option>
+          </select>
+        </div>
+        <div>
+          <label for="frInpSearch">Tìm xe / WT</label>
+          <input type="text" id="frInpSearch" placeholder="VD: TT01, WT118..." oninput="renderFrAll()">
+        </div>
+        <div id="frDayWrap" class="hidden">
+          <label for="frSelDay">Xem ngày</label>
+          <select id="frSelDay" onchange="renderFrCards()"></select>
         </div>
       </div>
-      <iframe id="fuelReportFrame" class="report-frame" src="" title="Báo cáo Nhiên liệu HHIT"></iframe>
+      <div class="fr-seg" id="frViewModeGroup">
+        <button type="button" class="fr-seg-btn active" id="frBtnGrid" onclick="setFrMode('grid')">Ma trận tháng</button>
+        <button type="button" class="fr-seg-btn" id="frBtnCards" onclick="setFrMode('cards')">Thẻ theo ngày</button>
+      </div>
+    </div>
+
+    <div id="frPaneMatrix">
+      <div id="frGridBox" class="fr-table-wrap">
+        <table class="fr-tbl">
+          <thead id="frTblHead"></thead>
+          <tbody id="frTblBody">
+            <tr><td style="padding:20px; text-align:center; color:#64748b;">Chuyển sang tab để tải báo cáo...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="frCardsBox" class="hidden" style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px;"></div>
+    </div>
+
+    <div id="frPaneDiff" class="hidden">
+      <div class="fr-table-wrap">
+        <table class="fr-diff-tbl">
+          <thead>
+            <tr>
+              <th>Phương tiện</th>
+              <th>Mã WT</th>
+              <th style="text-align:right;">Tổng iGas</th>
+              <th style="text-align:right;">Xuất IFS</th>
+              <th style="text-align:right;">Chênh lệch</th>
+              <th>Transaction ID</th>
+            </tr>
+          </thead>
+          <tbody id="frDiffBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
-<!-- TAB 3: TIÊU THỤ NHIÊN LIỆU (MA TRẬN TRỰC TIẾP TỪ GOOGLE SHEET) -->
+
+  <!-- TAB 3: TIÊU THỤ NHIÊN LIỆU (MA TRẬN TRỰC TIẾP TỪ GOOGLE SHEET) -->
   <div id="paneCons" class="hidden">
     <div class="cons-toolbar">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -559,24 +750,30 @@
       </table>
     </div>
   </div>
+</div>
+
 <script>
   // URL Web App /exec của hệ thống Điều khiển iGas & Phiếu
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx-mYaGCc9Ki2l33CaOgoLzOfvH78E1zbvCCXdDz_3kuHh620cP1t-hTbb8-GNtTv5uUA/exec";
   const GAS_API_TOKEN  = "HHIT_FUEL_2026";
 
-  // Đường dẫn tới FuelReport.html (URL /exec của Web App Báo cáo)
+  // URL /exec của Web App Báo cáo Nhiên liệu (FuelReport JSON API)
   const FUEL_REPORT_URL = "https://script.google.com/macros/s/AKfycbwaaDKFEv33CTMNTpNvsHz7E0L16W2AY4-ch4yFvNeZWQCw6WhqITnFgXrtF5zC-8Rg/exec";
 
-  // >>> Google Sheet file Báo cáo Nhiên liệu vào giữa dấu ngoặc kép <<<
+  // Google Sheet file Báo cáo Nhiên liệu
   const FUEL_REPORT_SHEET_URL = "https://docs.google.com/spreadsheets/d/17al7P8xF_R25H3Hpx0Az1WCdsDqfBgebGHBxZ_yy-3g/edit";
 
-  // >>> Google Sheet file Báo cáo tiêu thụ Nhiên liệu vào giữa dấu ngoặc kép <<<
+  // Google Sheet file Báo cáo tiêu thụ Nhiên liệu
   const CONS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycby5IjkEB_YyVrgWaTM0H4XYyGaX9hCptcCQfy0NDGH4ngTjp3OR37A5rkcH2_oylrrQ/exec";
-  let consLoadedOnce = false;
-  let consRawData = null;
 
   let reportLoadedOnce = false;
-  // Cập nhật hàm switchMainTab để hỗ trợ 3 tab & giãn full 100% cho cả Tab 2 và Tab 3
+  let consLoadedOnce = false;
+  let consRawData = null;
+  let FR_DATA = null;
+  let FR_MODE = "grid";
+  const frFmt = (n) => (n === "" || n === null || n === undefined) ? "" : Number(n).toLocaleString("vi-VN");
+
+  // Điều hướng 3 tab & giãn full 100% cho Tab 2 và Tab 3
   function switchMainTab(tabName) {
     const isControl = tabName === "control";
     const isReport  = tabName === "report";
@@ -594,7 +791,7 @@
     document.querySelector(".container").classList.toggle("wide-mode", !isControl);
 
     if (isReport && !reportLoadedOnce) {
-      document.getElementById("fuelReportFrame").src = FUEL_REPORT_URL;
+      loadFuelReportData();
       reportLoadedOnce = true;
     }
     if (isCons && !consLoadedOnce) {
@@ -603,6 +800,140 @@
     }
   }
 
+  // ===== TAB 2: BÁO CÁO NHIÊN LIỆU (TÍCH HỢP TRỰC TIẾP, KHÔNG IFRAME) =====
+  function switchFrSubTab(t) {
+    document.getElementById("frPaneMatrix").classList.toggle("hidden", t !== "matrix");
+    document.getElementById("frPaneDiff").classList.toggle("hidden", t !== "diff");
+    document.getElementById("frViewModeGroup").classList.toggle("hidden", t !== "matrix");
+    document.getElementById("frTabBtnMatrix").classList.toggle("active", t === "matrix");
+    document.getElementById("frTabBtnDiff").classList.toggle("active", t === "diff");
+  }
+
+  function setFrMode(m) {
+    FR_MODE = m;
+    document.getElementById("frBtnGrid").classList.toggle("active", m === "grid");
+    document.getElementById("frBtnCards").classList.toggle("active", m === "cards");
+    document.getElementById("frGridBox").classList.toggle("hidden", m !== "grid");
+    document.getElementById("frCardsBox").classList.toggle("hidden", m !== "cards");
+    document.getElementById("frDayWrap").classList.toggle("hidden", m !== "cards");
+    renderFrAll();
+  }
+
+  async function loadFuelReportData() {
+    const monthName = document.getElementById("frSelMonth").value;
+    const meta = document.getElementById("frMetaText");
+    meta.textContent = "⏳ Đang tải tháng " + monthName + "...";
+    document.getElementById("frTblBody").innerHTML =
+      `<tr><td colspan="10" style="padding:20px; text-align:center; color:#64748b;">Đang tải báo cáo tháng ${monthName}...</td></tr>`;
+
+    try {
+      const resp = await fetch(FUEL_REPORT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "get_fuel_report", monthName })
+      });
+      const res = await resp.json();
+      if (!res.ok) throw new Error(res.message || "Không lấy được dữ liệu báo cáo.");
+
+      FR_DATA = res;
+      meta.textContent = `Tháng ${res.monthNum}/${res.year} · ${res.isLocked ? "🔒 Đã chốt sổ" : "🔓 Đang mở"} · Cập nhật: ${res.updatedAt}`;
+      document.getElementById("frKpiOpen").textContent = frFmt(res.kpi.openStock) + " L";
+      document.getElementById("frKpiImport").textContent = frFmt(res.kpi.importQty) + " L";
+      document.getElementById("frKpiExport").textContent = frFmt(res.kpi.exportTotal) + " L";
+      document.getElementById("frKpiClose").textContent = frFmt(res.kpi.closeStock) + " L";
+      document.getElementById("frKpiDiff").textContent = res.diffs.length;
+
+      const badge = document.getElementById("frDiffBadge");
+      badge.textContent = res.diffs.length;
+      badge.classList.toggle("hidden", res.diffs.length === 0);
+
+      const selDay = document.getElementById("frSelDay");
+      selDay.innerHTML = Array.from({ length: res.daysInMonth }, (_, i) =>
+        `<option value="${i}">Ngày ${i + 1}/${res.monthNum}</option>`
+      ).join("");
+      selDay.value = Math.min(new Date().getDate() - 1, res.daysInMonth - 1);
+
+      renderFrAll();
+    } catch (err) {
+      meta.textContent = "❌ Lỗi: " + err.message;
+      document.getElementById("frTblBody").innerHTML =
+        `<tr><td colspan="10" style="padding:20px; text-align:center; color:#b91c1c;">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
+    }
+  }
+
+  function getFrFilteredRows() {
+    if (!FR_DATA) return [];
+    const q = (document.getElementById("frInpSearch").value || "").trim().toLowerCase();
+    if (!q) return FR_DATA.rows;
+    return FR_DATA.rows.filter(r =>
+      r.name.toLowerCase().includes(q) || r.wt.toLowerCase().includes(q)
+    );
+  }
+
+  function renderFrAll() {
+    if (!FR_DATA) return;
+    renderFrGrid();
+    renderFrCards();
+    renderFrDiffs();
+  }
+
+  function renderFrGrid() {
+    const rows = getFrFilteredRows();
+    let headHtml = '<tr><th class="fr-sc1">STT</th><th class="fr-sc2">Phương tiện</th><th class="fr-sc3">WT</th><th class="fr-sc4">Tổng</th>';
+    for (let d = 1; d <= FR_DATA.daysInMonth; d++) headHtml += `<th>${d}</th>`;
+    headHtml += '<th>Thành tiền</th><th>Xuất IFS</th><th>Chênh lệch</th><th style="text-align:left;">Transaction ID</th></tr>';
+    document.getElementById("frTblHead").innerHTML = headHtml;
+
+    const bodyHtml = rows.map(r => {
+      const diffCls = r.isDiff ? "fr-diff-cell" : "";
+      const dayTds = r.days.map(v => `<td>${v === "" ? "" : frFmt(v)}</td>`).join("");
+      return `<tr>
+        <td class="fr-sc1">${r.stt}</td>
+        <td class="fr-sc2">${r.name}</td>
+        <td class="fr-sc3">${r.wt}</td>
+        <td class="fr-sc4">${frFmt(r.totalD)}</td>
+        ${dayTds}
+        <td>${r.costAJ ? frFmt(r.costAJ) : ""}</td>
+        <td class="${diffCls}">${r.ifsQtyAK === "" ? "" : frFmt(r.ifsQtyAK)}</td>
+        <td class="${diffCls}">${r.diffAL === "" ? "" : frFmt(r.diffAL)}</td>
+        <td style="text-align:left; font-size:11px; color:#475569;">${r.txIdsAM}</td>
+      </tr>`;
+    }).join("");
+    document.getElementById("frTblBody").innerHTML =
+      bodyHtml || '<tr><td colspan="10" style="text-align:center; padding:16px;">Không có dữ liệu phù hợp.</td></tr>';
+  }
+
+  function renderFrCards() {
+    if (!FR_DATA) return;
+    const dIdx = Number(document.getElementById("frSelDay").value || 0);
+    const list = getFrFilteredRows().filter(r => r.days[dIdx] !== "" && Number(r.days[dIdx]) > 0);
+    const html = list.map(r => `
+      <div class="fr-day-row">
+        <div><strong>${r.name}</strong> <span style="color:#64748b; font-size:12px;">(${r.wt || "Chưa có WT"})</span></div>
+        <span class="fr-chip">${frFmt(r.days[dIdx])} L</span>
+      </div>
+    `).join("");
+    document.getElementById("frCardsBox").innerHTML =
+      `<div style="font-weight:700; margin-bottom:8px; color:#1e3a8a;">Ngày ${dIdx + 1}/${FR_DATA.monthNum}/${FR_DATA.year} — ${list.length} xe phát sinh</div>` +
+      (html || '<div style="color:#64748b;">Không có xe phát sinh trong ngày này.</div>');
+  }
+
+  function renderFrDiffs() {
+    const html = (FR_DATA.diffs || []).map(r => `
+      <tr>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.wt || "-"}</td>
+        <td style="text-align:right; font-weight:700;">${frFmt(r.totalD)}</td>
+        <td style="text-align:right;" class="fr-diff-cell">${frFmt(r.ifsQtyAK)}</td>
+        <td style="text-align:right;" class="fr-diff-cell">${frFmt(r.diffAL)}</td>
+        <td style="font-size:11.5px; color:#475569;">${r.txIdsAM || "-"}</td>
+      </tr>
+    `).join("");
+    document.getElementById("frDiffBody").innerHTML =
+      html || '<tr><td colspan="6" style="text-align:center; padding:16px; color:#15803d; font-weight:600;">✅ Toàn bộ số liệu khớp hoàn toàn giữa iGas và IFS!</td></tr>';
+  }
+
+  // ===== TAB 3: TIÊU THỤ NHIÊN LIỆU =====
   async function initConsumptionTab() {
     const sel = document.getElementById("consSheetSelect");
     try {
@@ -697,13 +1028,7 @@
     if (consRawData) renderConsumptionTable(consRawData);
   }
 
-  function reloadFuelReport() {
-    const frame = document.getElementById("fuelReportFrame");
-    frame.src = FUEL_REPORT_URL;
-    reportLoadedOnce = true;
-  }
-
-  // Diễn giải chi tiết các bước chạy ngầm theo tên lệnh và thời gian trôi qua
+  // ===== TAB 1: ĐIỀU KHIỂN & LẬP PHIẾU =====
   const ACTION_PROGRESS_STEPS = {
     sync: [
       { sec: 0,  text: "Đang kết nối tới Google Apps Script & kiểm tra phiên iGas..." },
