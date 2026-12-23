@@ -708,25 +708,16 @@
     <div id="frPaneDiff" class="hidden">
       <div class="fr-table-wrap">
         <table class="fr-diff-tbl">
-          <thead>
-            <tr>
-              <th>Phương tiện</th>
-              <th>Mã WT</th>
-              <th style="text-align:right;">Tổng iGas</th>
-              <th style="text-align:right;">Xuất IFS</th>
-              <th style="text-align:right;">Chênh lệch</th>
-              <th>Transaction ID</th>
-              // Ví dụ khi render thead của bảng ma trận Tab 2:
-const totalRowHtml = `
-  <tr style="background:#f1f5f9;font-weight:bold;">
-    <td colspan="3" style="text-align:right;">Tổng trong ngày</td>
-    <td>${(data.kpi?.exportTotal || 0).toLocaleString('en-US')}</td>
-    ${(data.dailyTotals || []).map(v => `<td style="text-align:right;">${v > 0 ? Math.round(v).toLocaleString('en-US') : ''}</td>`).join('')}
-    <td colspan="4"></td>
+        <thead>
+  <tr>
+    <th>Phương tiện</th>
+    <th>Mã WT</th>
+    <th style="text-align:right;">Tổng iGas</th>
+    <th style="text-align:right;">Xuất IFS</th>
+    <th style="text-align:right;">Chênh lệch</th>
+    <th>Transaction ID</th>
   </tr>
-`;
-            </tr>
-          </thead>
+        </thead>
           <tbody id="frDiffBody"></tbody>
         </table>
       </div>
@@ -899,7 +890,22 @@ const totalRowHtml = `
     let headHtml = '<tr><th class="fr-sc1">STT</th><th class="fr-sc2">Phương tiện</th><th class="fr-sc3">WT</th><th class="fr-sc4">Tổng</th>';
     for (let d = 1; d <= FR_DATA.daysInMonth; d++) headHtml += `<th>${d}</th>`;
     headHtml += '<th>Thành tiền</th><th>Xuất IFS</th><th>Chênh lệch</th><th style="text-align:left;">Transaction ID</th></tr>';
-    document.getElementById("frTblHead").innerHTML = headHtml;
+
+    // Bổ sung dòng Tổng trong ngày (lấy từ dòng 10 E10:AI10)
+    const totals = Array.isArray(FR_DATA.dailyTotals) ? FR_DATA.dailyTotals : [];
+    const totalDaySum = totals.reduce((acc, v) => acc + (Number(v) || 0), 0);
+    let totalRowHtml = '<tr style="background:#f1f5f9; font-weight:700;">' +
+      '<th class="fr-sc1" style="background:#f1f5f9 !important;"></th>' +
+      '<th class="fr-sc2" style="background:#f1f5f9 !important; text-align:left !important;">Tổng</th>' +
+      '<th class="fr-sc3" style="background:#f1f5f9 !important;"></th>' +
+      `<th class="fr-sc4" style="background:#f1f5f9 !important; text-align:right !important;">${totalDaySum > 0 ? frFmt(totalDaySum) : ""}</th>`;
+    for (let d = 0; d < FR_DATA.daysInMonth; d++) {
+      const val = Number(totals[d]) || 0;
+      totalRowHtml += `<th style="background:#f1f5f9 !important; text-align:right !important; color:#0f4c81;">${val > 0 ? frFmt(val) : ""}</th>`;
+    }
+    totalRowHtml += '<th colspan="4" style="background:#f1f5f9 !important;"></th></tr>';
+
+    document.getElementById("frTblHead").innerHTML = headHtml + totalRowHtml;
 
     const bodyHtml = rows.map(r => {
       const diffCls = r.isDiff ? "fr-diff-cell" : "";
