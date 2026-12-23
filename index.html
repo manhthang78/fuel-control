@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HHIT — Hệ thống Điều khiển Nhiên liệu & Phiếu Yêu cầu</title>
+  <!-- Favicon Vector SVG chữ FR (Fuel Report) cách điệu to, sắc nét, dễ nhận diện -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230f4c81'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23bg)' stroke='%23f59e0b' stroke-width='3.5'/%3E%3Cpath d='M10 14h44' stroke='%2338bdf8' stroke-width='2.5' stroke-linecap='round' opacity='0.65'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Arial Black, Segoe UI, Impact, sans-serif' font-weight='900' font-size='31' letter-spacing='-1.5' fill='%23ffffff'%3EFR%3C/text%3E%3Ccircle cx='51' cy='15' r='4' fill='%23f59e0b'/%3E%3C/svg%3E">
   <style>
     :root {
       --primary: #0f4c81;
@@ -260,8 +262,8 @@
           </div>
         </div>
         <div class="hint">
-          • Giữ nguyên khung 27 dòng chuẩn đồng bộ, tự dồn các ngày ít xe vào chung 1 trang.<br>
-          • Tự tách riêng <b>Bảo dưỡng PT, MAT01, MAT02</b> sang mẫu <b>TempAM</b> (<code>YCAM...</code>), các xe khác dùng <b>TempOps</b> (<code>YC...</code>).
+          - Giữ nguyên khung 27 dòng chuẩn đồng bộ, tự dồn các ngày ít xe vào chung 1 trang.<br>
+          - Tự tách riêng <b>Bảo dưỡng PT, MAT01, MAT02</b> sang mẫu <b>TempAM</b> (<code>YCAM...</code>), các xe khác dùng <b>TempOps</b> (<code>YC...</code>).
         </div>
       </div>
       <button class="btn-success" onclick="createSlipsRange()">
@@ -474,7 +476,7 @@
 
         if (action === "sync" && data.detail) {
           appendLog(
-            `   ↳ Thêm mới iGas_His: ${data.detail.hisAdded} dòng | AppSheet: ${data.detail.appsheetAdded} lượt | iGas_Order: ${data.detail.orderAdded} phiếu`,
+            `   ↳ Thêm mới iGas_His: ${data.detail.hisAdded ?? data.detail.addedHis ?? 0} dòng | AppSheet: ${data.detail.appsheetAdded ?? data.detail.pushedAppSheet ?? 0} lượt | iGas_Order: ${data.detail.orderAdded ?? data.detail.addedOrder ?? 0} phiếu`,
             "ok"
           );
           callApi("status", {}, true);
@@ -491,8 +493,18 @@
           window.open(data.url, "_blank");
         }
 
-        if (action === "export_all_slips_cleanup" && data.base64) {
-          downloadBase64Xlsx(data.base64, data.fileName || "Phieu_Nhien_Lieu_HHIT.xlsx");
+        if (action === "export_all_slips_cleanup") {
+          const b64 = data.base64 || data.base64Data || data.data || data.fileData;
+          const outName = data.fileName || data.filename || data.name || "Phieu_Nhien_Lieu_HHIT.xlsx";
+          if (b64) {
+            downloadBase64Xlsx(b64, outName);
+            appendLog(`   ↳ Đã tự động tải xuống tệp: ${outName}`, "ok");
+          } else if (data.downloadUrl || data.url) {
+            window.open(data.downloadUrl || data.url, "_blank");
+            appendLog(`   ↳ Đã mở liên kết tải tệp: ${outName}`, "ok");
+          } else {
+            appendLog("⚠️ Máy chủ phản hồi thành công nhưng không kèm dữ liệu tệp Excel.", "err");
+          }
           document.getElementById("slipsResultBox").style.display = "none";
           document.getElementById("exportSheetName").value = "";
         }
@@ -526,7 +538,7 @@
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
   function createSlipsRange() {
