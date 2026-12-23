@@ -36,7 +36,8 @@
       padding: 16px 14px 28px;
     }
 
-    .container { max-width: 1120px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; transition: max-width 0.2s ease; }
+    .container.wide-mode { max-width: 98vw; }
 
     /* HEADER */
     .header {
@@ -349,11 +350,6 @@
         📊 Báo cáo Nhiên liệu (FuelReport)
       </button>
     </div>
-    <div class="nav-actions">
-      <a class="nav-link-btn" id="openReportNewTab" href="FuelReport.html" target="_blank">
-        ↗ Mở Báo cáo ở tab mới
-      </a>
-    </div>
   </div>
 
   <!-- TAB 1: ĐIỀU KHIỂN & LẬP PHIẾU -->
@@ -447,31 +443,32 @@
   <div id="paneReport" class="hidden">
     <div class="report-shell">
       <div class="report-toolbar">
-        <span>📊 Báo cáo Tiêu thụ Nhiên liệu &amp; Đối chiếu IFS (FuelReport.html)</span>
-        <div style="display:flex; gap:8px;">
+        <span>📊 Báo cáo Tiêu thụ Nhiên liệu &amp; Đối chiếu IFS</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="nav-link-btn" id="openFuelSheetLink" href="#" target="_blank" style="background:#0f4c81; color:#fff; border-color:#0f4c81;">
+            📑 Mở Google Sheet báo cáo
+          </a>
           <button type="button" class="nav-link-btn" style="width:auto; margin:0;" onclick="reloadFuelReport()">
             🔄 Tải lại báo cáo
           </button>
-          <a class="nav-link-btn" id="openReportToolbarLink" href="FuelReport.html" target="_blank">
-            ↗ Toàn màn hình
-          </a>
         </div>
       </div>
       <iframe id="fuelReportFrame" class="report-frame" src="" title="Báo cáo Nhiên liệu HHIT"></iframe>
     </div>
   </div>
-</div>
 
 <script>
   // URL Web App /exec của hệ thống Điều khiển iGas & Phiếu
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx-mYaGCc9Ki2l33CaOgoLzOfvH78E1zbvCCXdDz_3kuHh620cP1t-hTbb8-GNtTv5uUA/exec";
   const GAS_API_TOKEN  = "HHIT_FUEL_2026";
 
-  // Đường dẫn tới FuelReport.html (có thể để "FuelReport.html" nếu cùng repo GitHub, hoặc dán URL /exec của Web App Báo cáo)
+  // Đường dẫn tới FuelReport.html (URL /exec của Web App Báo cáo)
   const FUEL_REPORT_URL = "https://script.google.com/macros/s/AKfycbwaaDKFEv33CTMNTpNvsHz7E0L16W2AY4-ch4yFvNeZWQCw6WhqITnFgXrtF5zC-8Rg/exec";
 
-  let reportLoadedOnce = false;
+  // >>> THÊM MỚI DÒNG NÀY (dán link Google Sheet file Báo cáo Nhiên liệu vào giữa dấu ngoặc kép) <<<
+  const FUEL_REPORT_SHEET_URL = "https://docs.google.com/spreadsheets/d/17al7P8xF_R25H3Hpx0Az1WCdsDqfBgebGHBxZ_yy-3g/edit";
 
+  let reportLoadedOnce = false;
   function switchMainTab(tabName) {
     const isControl = tabName === "control";
     document.getElementById("paneControl").classList.toggle("hidden", !isControl);
@@ -534,8 +531,7 @@
     const today = new Date();
     document.getElementById("startDate").valueAsDate = today;
     document.getElementById("endDate").valueAsDate = today;
-    document.getElementById("openReportNewTab").href = FUEL_REPORT_URL;
-    document.getElementById("openReportToolbarLink").href = FUEL_REPORT_URL;
+    document.getElementById("openFuelSheetLink").href = FUEL_REPORT_SHEET_URL;
     callApi("status", {}, true);
   });
 
