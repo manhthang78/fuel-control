@@ -716,6 +716,15 @@
               <th style="text-align:right;">Xuất IFS</th>
               <th style="text-align:right;">Chênh lệch</th>
               <th>Transaction ID</th>
+              // Ví dụ khi render thead của bảng ma trận Tab 2:
+const totalRowHtml = `
+  <tr style="background:#f1f5f9;font-weight:bold;">
+    <td colspan="3" style="text-align:right;">Tổng trong ngày</td>
+    <td>${(data.kpi?.exportTotal || 0).toLocaleString('en-US')}</td>
+    ${(data.dailyTotals || []).map(v => `<td style="text-align:right;">${v > 0 ? Math.round(v).toLocaleString('en-US') : ''}</td>`).join('')}
+    <td colspan="4"></td>
+  </tr>
+`;
             </tr>
           </thead>
           <tbody id="frDiffBody"></tbody>
