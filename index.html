@@ -887,7 +887,7 @@
 
   function renderFrGrid() {
     const rows = getFrFilteredRows();
-    let headHtml = '<tr><th class="fr-sc1">STT</th><th class="fr-sc2">Phương tiện</th><th class="fr-sc3">WT</th><th class="fr-sc4">Tổng</th>';
+    let headHtml = '<tr><th class="fr-sc1">STT</th><th class="fr-sc2">Phương tiện</th><th class="fr-sc3">WT</th><th class="fr-sc4">Tổng ngày</th>';
     for (let d = 1; d <= FR_DATA.daysInMonth; d++) headHtml += `<th>${d}</th>`;
     headHtml += '<th>Thành tiền</th><th>Xuất IFS</th><th>Chênh lệch</th><th style="text-align:left;">Transaction ID</th></tr>';
 
