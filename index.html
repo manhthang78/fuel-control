@@ -903,7 +903,9 @@
       const val = Number(totals[d]) || 0;
       totalRowHtml += `<th style="background:#f1f5f9 !important; text-align:right !important; color:#0f4c81;">${val > 0 ? frFmt(val) : ""}</th>`;
     }
-    totalRowHtml += '<th colspan="4" style="background:#f1f5f9 !important;"></th></tr>';
+    const totalCostAJ = Number(FR_DATA.totalCostAJ) || 0;
+    totalRowHtml += `<th style="background:#f1f5f9 !important; text-align:right !important; color:#0f4c81;">${totalCostAJ > 0 ? frFmt(totalCostAJ) : ""}</th>` +
+      '<th colspan="3" style="background:#f1f5f9 !important;"></th></tr>';
 
     document.getElementById("frTblHead").innerHTML = headHtml + totalRowHtml;
 
