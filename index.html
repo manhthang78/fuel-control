@@ -415,6 +415,7 @@
     }
     .fr-sc4 { background: #f8fafc; font-weight: 700; width: 64px; min-width: 64px; max-width: 64px; color: #1e3a8a; }
     thead .fr-sc2 { z-index: 16; background: #e9eef6 !important; }
+
     .fr-diff-cell { background: #fff7ed !important; color: #c2410c !important; font-weight: 700; }
     table.fr-tbl tbody tr:hover > td { background: #e0f2fe !important; }
 
@@ -492,6 +493,7 @@
     .cons-tbl thead .c-veh { z-index: 16; background: #0f4c81; }
     .cons-tbl tr.total-row .c-veh { z-index: 15; background: #dcfce7; }
     .cons-tbl td.wt-wrap { white-space: normal !important; max-width: 130px; word-break: break-word; font-size: 10.5px; text-align: center; }
+
     /* Đổi màu nền riêng cho từng dòng chỉ số ở Tab 3 (Lít giữ nguyên màu trắng) */
     .cons-tbl tr.row-gio td { background: #eff6ff; color: #1e3a8a; }        /* Xanh dương nhạt */
     .cons-tbl tr.row-km td  { background: #fefce8; color: #854d0e; }        /* Vàng kem nhạt */
@@ -1383,7 +1385,6 @@
       else if (lbl.includes("km")) rowCls = "row-km";
 
       b += `<tr class="${rowCls}"><td class="c-stt">${r[0] || ""}</td><td class="c-veh">${r[1] || ""}</td><td class="c-lbl">${r[2] || ""}</td>`;
-      b += `<tr><td class="c-stt">${r[0] || ""}</td><td class="c-veh">${r[1] || ""}</td><td class="c-lbl">${r[2] || ""}</td>`;
       for (let c = 3; c < 34; c++) b += `<td class="${isWt ? "wt-wrap" : ""}">${r[c] || ""}</td>`;
       b += `</tr>`;
     });
