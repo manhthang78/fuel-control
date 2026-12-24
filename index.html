@@ -433,7 +433,7 @@
     .fr-day-row:last-child { border-bottom: none; }
     .fr-chip { background: #dbeafe; color: #1e40af; padding: 3px 9px; border-radius: 99px; font-weight: 700; font-size: 12px; }
 
-    /* DASHBOARD NĂM (TAB PHỤ 3 CỦA TAB 2) */
+    /* DASHBOARD NĂM */
     .dash-charts-top {
       display: grid;
       grid-template-columns: 1.6fr 1fr;
@@ -652,6 +652,12 @@
     <div class="fr-toolbar" id="frMatrixToolbar">
       <div class="fr-toolbar-left">
         <div>
+          <label for="frSelYear">Năm</label>
+          <select id="frSelYear" onchange="onFrYearChange()">
+            <option value="2026" selected>2026</option>
+          </select>
+        </div>
+        <div>
           <label for="frSelMonth">Tháng</label>
           <select id="frSelMonth" onchange="loadFuelReportData()">
             <option value="Jan">Tháng 1 (Jan)</option><option value="Feb">Tháng 2 (Feb)</option>
@@ -667,7 +673,7 @@
           <input type="text" id="frInpSearch" placeholder="VD: TT01, WT118..." oninput="renderFrAll()">
         </div>
         <div style="display:flex; align-items:center; gap:6px; padding-bottom:6px;">
-          <input type="checkbox" id="frChkHideZero" onchange="renderFrAll()" style="width:auto; cursor:pointer;">
+          <input type="checkbox" id="frChkHideZero" checked onchange="renderFrAll()" style="width:auto; cursor:pointer;">
           <label for="frChkHideZero" style="margin:0; cursor:pointer; font-size:13px; color:#0f172a;">
             Ẩn xe không phát sinh
           </label>
@@ -806,19 +812,14 @@
 </div>
 
 <script>
-  // URL Web App /exec của hệ thống Điều khiển iGas & Phiếu
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx-mYaGCc9Ki2l33CaOgoLzOfvH78E1zbvCCXdDz_3kuHh620cP1t-hTbb8-GNtTv5uUA/exec";
   const GAS_API_TOKEN  = "HHIT_FUEL_2026";
 
-  // URL /exec của Web App Báo cáo Nhiên liệu (FuelReport JSON API)
   const FUEL_REPORT_URL = "https://script.google.com/macros/s/AKfycbwaaDKFEv33CTMNTpNvsHz7E0L16W2AY4-ch4yFvNeZWQCw6WhqITnFgXrtF5zC-8Rg/exec";
-
-  // Google Sheet file Báo cáo Nhiên liệu
   const FUEL_REPORT_SHEET_URL = "https://docs.google.com/spreadsheets/d/17al7P8xF_R25H3Hpx0Az1WCdsDqfBgebGHBxZ_yy-3g/edit";
-
-  // Google Sheet file Báo cáo tiêu thụ Nhiên liệu
   const CONS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycby5IjkEB_YyVrgWaTM0H4XYyGaX9hCptcCQfy0NDGH4ngTjp3OR37A5rkcH2_oylrrQ/exec";
 
+  let YEAR_SHEET_URLS = { "2026": FUEL_REPORT_SHEET_URL };
   let reportLoadedOnce = false;
   let consLoadedOnce = false;
   let consRawData = null;
@@ -856,7 +857,32 @@
     }
   }
 
-  // ===== TAB 2: CHUYỂN TAB PHỤ =====
+  async function loadAvailableYears() {
+    try {
+      const resp = await fetch(FUEL_REPORT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "get_available_years" })
+      });
+      const res = await resp.json();
+      if (res.ok && Array.isArray(res.years) && res.years.length > 0) {
+        if (res.sheetUrls) YEAR_SHEET_URLS = res.sheetUrls;
+        const sel = document.getElementById("frSelYear");
+        sel.innerHTML = res.years.map(y => `<option value="${y}">${y}</option>`).join("");
+        const link = document.getElementById("openFuelSheetLink");
+        if (link && YEAR_SHEET_URLS[sel.value]) link.href = YEAR_SHEET_URLS[sel.value];
+      }
+    } catch (e) {}
+  }
+
+  function onFrYearChange() {
+    const year = document.getElementById("frSelYear").value;
+    const link = document.getElementById("openFuelSheetLink");
+    if (link && YEAR_SHEET_URLS[year]) link.href = YEAR_SHEET_URLS[year];
+    FD_DATA = null;
+    loadFuelReportData();
+  }
+
   function switchFrSubTab(t) {
     const isMatrix = (t === "matrix");
     const isDiff   = (t === "diff");
@@ -891,16 +917,17 @@
 
   async function loadFuelReportData() {
     const monthName = document.getElementById("frSelMonth").value;
+    const year = Number(document.getElementById("frSelYear")?.value) || 2026;
     const meta = document.getElementById("frMetaText");
-    meta.textContent = "⏳ Đang tải tháng " + monthName + "...";
+    meta.textContent = `⏳ Đang tải tháng ${monthName}/${year}...`;
     document.getElementById("frTblBody").innerHTML =
-      `<tr><td colspan="10" style="padding:20px; text-align:center; color:#64748b;">Đang tải báo cáo tháng ${monthName}...</td></tr>`;
+      `<tr><td colspan="10" style="padding:20px; text-align:center; color:#64748b;">Đang tải báo cáo tháng ${monthName}/${year}...</td></tr>`;
 
     try {
       const resp = await fetch(FUEL_REPORT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "get_fuel_report", monthName })
+        body: JSON.stringify({ action: "get_fuel_report", monthName, year })
       });
       const res = await resp.json();
       if (!res.ok) throw new Error(res.message || "Không lấy được dữ liệu báo cáo.");
@@ -939,14 +966,15 @@
 
   async function syncFuelReportNow() {
     const monthName = document.getElementById("frSelMonth").value;
-    if (!confirm(`Cập nhật dữ liệu mới từ iGas & IFS vào sheet "${monthName}"?`)) return;
+    const year = Number(document.getElementById("frSelYear")?.value) || 2026;
+    if (!confirm(`Cập nhật dữ liệu mới từ iGas & IFS vào sheet "${monthName}" (năm ${year})?`)) return;
     const meta = document.getElementById("frMetaText");
-    meta.textContent = `⏳ Đang đồng bộ tháng ${monthName}...`;
+    meta.textContent = `⏳ Đang đồng bộ tháng ${monthName}/${year}...`;
     try {
       const resp = await fetch(FUEL_REPORT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "sync_fuel_report", monthName })
+        body: JSON.stringify({ action: "sync_fuel_report", monthName, year })
       });
       const res = await resp.json();
       if (!res.ok) throw new Error(res.message || "Lỗi đồng bộ dữ liệu.");
@@ -966,11 +994,8 @@
 
     return FR_DATA.rows.filter(r => {
       if (q && !r.name.toLowerCase().includes(q) && !r.wt.toLowerCase().includes(q)) return false;
-      if (hideZero) {
-        const hasTotal = Number(r.totalD) > 0;
-        const hasIfs = r.ifsQtyAK !== "" && Number(r.ifsQtyAK) > 0;
-        if (!hasTotal && !hasIfs) return false;
-      }
+      // Chỉ giữ xe có cột D khác 0 khi tích "Ẩn xe không phát sinh"
+      if (hideZero && (Number(r.totalD) || 0) === 0) return false;
       return true;
     });
   }
@@ -984,7 +1009,6 @@
 
   function renderFrGrid() {
     const rows = getFrFilteredRows();
-    const hideZero = document.getElementById("frChkHideZero")?.checked || false;
 
     let headHtml = '<tr><th class="fr-sc1">STT</th><th class="fr-sc2">Phương tiện</th><th class="fr-sc3">WT</th><th class="fr-sc4">Tổng ngày</th>';
     for (let d = 1; d <= FR_DATA.daysInMonth; d++) headHtml += `<th>${d}</th>`;
@@ -1009,8 +1033,9 @@
 
     document.getElementById("frTblHead").innerHTML = headHtml + totalRowHtml;
 
+    // Luôn đánh số thứ tự chuẩn liên tục 1, 2, 3... (idx + 1)
     const bodyHtml = rows.map((r, idx) => {
-      const displayStt = hideZero ? (idx + 1) : r.stt;
+      const displayStt = idx + 1;
       const diffCls = r.isDiff ? "fr-diff-cell" : "";
       const dayTds = r.days.map(v => `<td>${v === "" ? "" : frFmt(v)}</td>`).join("");
       return `<tr>
@@ -1062,12 +1087,13 @@
   // ===== TAB 2.3: BIỂU ĐỒ TỔNG HỢP (DASHBOARD NĂM) =====
   async function loadFuelDashboardData(forceReload) {
     const statusEl = document.getElementById("fdStatus");
-    statusEl.textContent = "⏳ Đang tải dữ liệu tổng hợp...";
+    const year = Number(document.getElementById("frSelYear")?.value) || 2026;
+    statusEl.textContent = `⏳ Đang tải dữ liệu tổng hợp năm ${year}...`;
     try {
       const resp = await fetch(FUEL_REPORT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "get_fuel_summary", force: !!forceReload })
+        body: JSON.stringify({ action: "get_fuel_summary", force: !!forceReload, year })
       });
       const json = await resp.json();
       if (!json.success && !json.ok) throw new Error(json.message || "Lỗi tải dữ liệu Summary");
@@ -1075,7 +1101,7 @@
       FD_DATA = json;
       initFdFilters();
       renderFuelDashboard();
-      statusEl.textContent = "Đã tải xong (" + json.vehicles.length + " phương tiện)";
+      statusEl.textContent = `Năm ${year} (${json.vehicles.length} phương tiện)`;
     } catch (err) {
       statusEl.textContent = "❌ Lỗi: " + err.message;
     }
@@ -1304,7 +1330,6 @@
     if (consRawData) renderConsumptionTable(consRawData);
   }
 
-  // ===== XUẤT BÁO CÁO GỘP EXCEL (.XLSX) =====
   async function exportCombinedReportExcel() {
     if (typeof XLSX === "undefined") {
       alert("Thư viện xuất Excel chưa tải xong. Vui lòng kiểm tra kết nối mạng và thử lại!");
@@ -1338,8 +1363,8 @@
       frHeader.push("Thành tiền", "Xuất IFS", "Chênh lệch", "Transaction ID");
       aoaFr.push(frHeader);
 
-      (FR_DATA.rows || []).forEach(r => {
-        const row = [r.stt, r.name, r.wt, r.totalD === "" ? "" : Number(r.totalD)];
+      (FR_DATA.rows || []).forEach((r, idx) => {
+        const row = [idx + 1, r.name, r.wt, r.totalD === "" ? "" : Number(r.totalD)];
         (r.days || []).forEach(v => row.push(v === "" ? "" : Number(v)));
         row.push(r.costAJ ? Number(r.costAJ) : "", r.ifsQtyAK === "" ? "" : Number(r.ifsQtyAK), r.diffAL === "" ? "" : Number(r.diffAL), r.txIdsAM || "");
         aoaFr.push(row);
@@ -1418,6 +1443,7 @@
     document.getElementById("startDate").valueAsDate = today;
     document.getElementById("endDate").valueAsDate = today;
     document.getElementById("openFuelSheetLink").href = FUEL_REPORT_SHEET_URL;
+    loadAvailableYears();
     callApi("status", {}, true);
   });
 
