@@ -654,6 +654,12 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span id="frMetaText" style="font-size:12px; color:#64748b;"></span>
+        <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#15803d; color:#fff; border-color:#15803d;" onclick="syncFuelReportNow()">
+          ⚡ Cập nhật
+        </button>
+        <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#0f766e; color:#fff; border-color:#0f766e;" onclick="exportCombinedReportExcel()">
+          📥 Xuất báo cáo (Excel)
+        </button>
         <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#15803d; color:#fff; border-color:#15803d;" onclick="exportCombinedReportExcel()">
           📥 Xuất báo cáo (Excel)
         </button>
@@ -875,6 +881,27 @@
     }
   }
 
+async function syncFuelReportNow() {
+    const monthName = document.getElementById("frSelMonth").value;
+    if (!confirm(`Cập nhật dữ liệu mới từ iGas & IFS vào sheet "${monthName}"?`)) return;
+    const meta = document.getElementById("frMetaText");
+    meta.textContent = `⏳ Đang đồng bộ tháng ${monthName}...`;
+    try {
+      const resp = await fetch(FUEL_REPORT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "sync_fuel_report", monthName })
+      });
+      const res = await resp.json();
+      if (!res.ok) throw new Error(res.message || "Lỗi đồng bộ dữ liệu.");
+      alert(res.message || "Hoàn tất!");
+      loadFuelReportData();
+    } catch (err) {
+      meta.textContent = "❌ Lỗi: " + err.message;
+      alert("Lỗi cập nhật: " + err.message);
+    }
+  }
+  
   function getFrFilteredRows() {
     if (!FR_DATA) return [];
     const q = (document.getElementById("frInpSearch").value || "").trim().toLowerCase();
