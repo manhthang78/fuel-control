@@ -1028,8 +1028,8 @@
 
   function renderFrGrid() {
     const rows = getFrFilteredRows();
-
-    let headHtml = '<tr><th class="fr-sc1">STT</th><th class="fr-sc2">Phương tiện</th><th class="fr-sc3">WT</th><th class="fr-sc4">Tổng ngày</th>';
+    const col3Label = (FR_DATA.woHeader || 'WT').replace(/;/g, ';<br>');
+    let headHtml = `<tr><th class="fr-sc1">STT</th><th class="fr-sc2">Phương tiện</th><th class="fr-sc3">${col3Label}</th><th class="fr-sc4">Tổng ngày</th>`;
     for (let d = 1; d <= FR_DATA.daysInMonth; d++) {
       const dow = new Date(FR_DATA.year, FR_DATA.monthNum - 1, d).getDay(); // 0 = CN, 6 = T7
       const isWeekend = (dow === 0 || dow === 6);
