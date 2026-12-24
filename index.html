@@ -874,6 +874,14 @@
       document.getElementById("frTblBody").innerHTML =
         `<tr><td colspan="10" style="padding:20px; text-align:center; color:#b91c1c;">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
     }
+      const importCostVal = Number(res.kpi.importCost) || 0;
+      const exportCostVal = Number(res.kpi.exportCost ?? res.totalCostAJ) || 0;
+
+      document.getElementById("frKpiImport").textContent = frFmt(res.kpi.importQty) + " L";
+      document.getElementById("frKpiImportCost").textContent = importCostVal > 0 ? frFmt(importCostVal) + " đ" : "";
+
+      document.getElementById("frKpiExport").textContent = frFmt(res.kpi.exportTotal) + " L";
+      document.getElementById("frKpiExportCost").textContent = exportCostVal > 0 ? frFmt(exportCostVal) + " đ" : "";
   }
 
   function getFrFilteredRows() {
