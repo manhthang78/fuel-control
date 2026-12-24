@@ -775,10 +775,14 @@
     </div>
   </div>
 
-  <!-- TAB 3: TIÊU THỤ NHIÊN LIỆU -->
+  <!-- TAB 3: TIÊU THỤ NHIÊN LIỆU (ĐA NĂM) -->
   <div id="paneCons" class="hidden">
     <div class="cons-toolbar">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong>Năm:</strong>
+        <select id="consSelYear" onchange="onConsYearChange()">
+          <option value="2026" selected>2026</option>
+        </select>
         <strong>Chọn tháng:</strong>
         <select id="consSheetSelect" onchange="loadConsumptionMatrix()"></select>
         <input type="text" id="consSearch" placeholder="Tìm xe (RTG, TT, SCBDPT...)" oninput="filterConsumptionRows()" style="min-width:190px;">
@@ -820,6 +824,10 @@
   const CONS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycby5IjkEB_YyVrgWaTM0H4XYyGaX9hCptcCQfy0NDGH4ngTjp3OR37A5rkcH2_oylrrQ/exec";
 
   let YEAR_SHEET_URLS = { "2026": FUEL_REPORT_SHEET_URL };
+  let CONS_YEAR_URLS = {
+    "2026": "https://docs.google.com/spreadsheets/d/1IdNjlVyweCcrExWDceWWBi6NZc_g2MJ-QZ2S-4bDPO4/edit?gid=108074328#gid=108074328"
+  };
+
   let reportLoadedOnce = false;
   let consLoadedOnce = false;
   let consRawData = null;
@@ -994,7 +1002,6 @@
 
     return FR_DATA.rows.filter(r => {
       if (q && !r.name.toLowerCase().includes(q) && !r.wt.toLowerCase().includes(q)) return false;
-      // Chỉ giữ xe có cột D khác 0 khi tích "Ẩn xe không phát sinh"
       if (hideZero && (Number(r.totalD) || 0) === 0) return false;
       return true;
     });
@@ -1038,7 +1045,6 @@
 
     document.getElementById("frTblHead").innerHTML = headHtml + totalRowHtml;
 
-    // Luôn đánh số thứ tự chuẩn liên tục 1, 2, 3... (idx + 1)
     const bodyHtml = rows.map((r, idx) => {
       const displayStt = idx + 1;
       const diffCls = r.isDiff ? "fr-diff-cell" : "";
@@ -1242,19 +1248,54 @@
     });
   }
 
-  // ===== TAB 3: TIÊU THỤ NHIÊN LIỆU =====
+  // ===== TAB 3: TIÊU THỤ NHIÊN LIỆU (ĐA NĂM) =====
+  async function loadConsAvailableYears() {
+    try {
+      const resp = await fetch(CONS_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "get_available_years" })
+      });
+      const res = await resp.json();
+      if (res.ok && Array.isArray(res.years) && res.years.length > 0) {
+        if (res.sheetUrls) CONS_YEAR_URLS = res.sheetUrls;
+        const sel = document.getElementById("consSelYear");
+        const prevVal = sel.value;
+        sel.innerHTML = res.years.map(y => `<option value="${y}">${y}</option>`).join("");
+        if (res.years.map(String).includes(prevVal)) sel.value = prevVal;
+        const link = document.getElementById("openConsSheetLink");
+        if (link && CONS_YEAR_URLS[sel.value]) link.href = CONS_YEAR_URLS[sel.value];
+      }
+    } catch (e) {}
+  }
+
+  function onConsYearChange() {
+    const year = document.getElementById("consSelYear").value;
+    const link = document.getElementById("openConsSheetLink");
+    if (link && CONS_YEAR_URLS[year]) link.href = CONS_YEAR_URLS[year];
+    loadConsSheetsOnly();
+  }
+
   async function initConsumptionTab() {
+    await loadConsAvailableYears();
+    await loadConsSheetsOnly();
+  }
+
+  async function loadConsSheetsOnly() {
+    const year = Number(document.getElementById("consSelYear")?.value) || 2026;
     const sel = document.getElementById("consSheetSelect");
     try {
       const resp = await fetch(CONS_WEBAPP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "get_sheets" })
+        body: JSON.stringify({ action: "get_sheets", year })
       });
       const data = await resp.json();
       if (data.success && Array.isArray(data.sheets)) {
         sel.innerHTML = data.sheets.map(n => `<option value="${n}">${n}</option>`).join("");
         loadConsumptionMatrix();
+      } else {
+        document.getElementById("consTbody").innerHTML = `<tr><td colspan="34" style="text-align:center;color:#b91c1c;padding:20px;">${data.message || "Không tải được danh sách tháng."}</td></tr>`;
       }
     } catch (e) {
       document.getElementById("consTbody").innerHTML = `<tr><td colspan="34" style="text-align:center;color:#b91c1c;padding:20px;">Chưa kết nối được Web App Báo cáo tiêu thụ: ${e.message}</td></tr>`;
@@ -1262,14 +1303,15 @@
   }
 
   async function loadConsumptionMatrix() {
+    const year = Number(document.getElementById("consSelYear")?.value) || 2026;
     const sheetName = document.getElementById("consSheetSelect").value;
     const tbody = document.getElementById("consTbody");
-    tbody.innerHTML = `<tr><td colspan="34" style="text-align:center;padding:20px;color:#64748b;">Đang tải dữ liệu...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="34" style="text-align:center;padding:20px;color:#64748b;">Đang tải dữ liệu năm ${year}...</td></tr>`;
     try {
       const resp = await fetch(CONS_WEBAPP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "get_matrix", sheetName })
+        body: JSON.stringify({ action: "get_matrix", sheetName, year })
       });
       const data = await resp.json();
       if (!data.success) {
@@ -1277,7 +1319,7 @@
         return;
       }
       consRawData = data;
-      document.getElementById("consUpdated").textContent = "Cập nhật: " + data.updatedAt;
+      document.getElementById("consUpdated").textContent = `Năm ${year} · Cập nhật: ${data.updatedAt}`;
       renderConsumptionTable(data);
     } catch (e) {
       tbody.innerHTML = `<tr><td colspan="34" style="text-align:center;color:#b91c1c;padding:20px;">Lỗi tải dữ liệu: ${e.message}</td></tr>`;
@@ -1285,14 +1327,15 @@
   }
 
   async function syncConsumptionNow() {
+    const year = Number(document.getElementById("consSelYear")?.value) || 2026;
     const sheetName = document.getElementById("consSheetSelect").value;
-    if (!confirm(`Cập nhật dữ liệu mới từ "Tong hop" vào sheet "${sheetName}"?`)) return;
-    document.getElementById("consUpdated").textContent = "⏳ Đang đồng bộ...";
+    if (!confirm(`Cập nhật dữ liệu mới từ "Tong hop" vào sheet "${sheetName}" (năm ${year})?`)) return;
+    document.getElementById("consUpdated").textContent = `⏳ Đang đồng bộ năm ${year}...`;
     try {
       const resp = await fetch(CONS_WEBAPP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "sync_consumption", sheetName })
+        body: JSON.stringify({ action: "sync_consumption", sheetName, year })
       });
       const data = await resp.json();
       alert(data.message || "Hoàn tất!");
