@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HHIT — Hệ thống báo cáo Nhiên liệu & Phiếu Yêu cầu</title>
-  <!-- Favicon Vector SVG chữ FR (Fuel Report) cách điệu to, sắc nét, dễ nhận diện -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230f4c81'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23bg)' stroke='%23f59e0b' stroke-width='3.5'/%3E%3Cpath d='M10 14h44' stroke='%2338bdf8' stroke-width='2.5' stroke-linecap='round' opacity='0.65'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Arial Black, Segoe UI, Impact, sans-serif' font-weight='900' font-size='31' letter-spacing='-1.5' fill='%23ffffff'%3EFR%3C/text%3E%3Ccircle cx='51' cy='15' r='4' fill='%23f59e0b'/%3E%3C/svg%3E">
-  <!-- Thư viện xuất Excel (.xlsx) nhiều sheet trực tiếp trên trình duyệt -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -40,7 +38,7 @@
     .fr-kpi-sub { font-size: 12px; font-weight: 600; color: #0f766e; margin-top: 3px; }
     .container { width: 100%; max-width: 1120px; margin: 0 auto; transition: max-width 0.2s ease; }
     .container.wide-mode { max-width: 100% !important; padding-left: 8px; padding-right: 8px; }
-    
+
     /* HEADER */
     .header {
       background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%);
@@ -300,7 +298,7 @@
       font-weight: 600;
     }
 
-    /* ===== TAB 2: BÁO CÁO NHIÊN LIỆU (TÍCH HỢP TRỰC TIẾP, KHÔNG IFRAME) ===== */
+    /* ===== TAB 2: BÁO CÁO NHIÊN LIỆU ===== */
     .fr-kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -548,7 +546,6 @@
   <!-- TAB 1: ĐỒNG BỘ & LẬP PHIẾU -->
   <div id="paneControl">
     <div class="grid">
-      <!-- KHỐI 1: ĐỒNG BỘ DỮ LIỆU iGas & IFS -->
       <div class="card">
         <div>
           <h2>1. Đồng bộ dữ liệu iGas &amp; IFS</h2>
@@ -571,7 +568,6 @@
         </div>
       </div>
 
-      <!-- KHỐI 2: TẠO PHIẾU TỪ NGÀY ĐẾN NGÀY -->
       <div class="card green">
         <div>
           <h2>2. Tạo phiếu yêu cầu cấp nhiên liệu</h2>
@@ -595,7 +591,6 @@
         </button>
       </div>
 
-      <!-- KHỐI 3: XUẤT FILE IN ẤN / LƯU TRỮ -->
       <div class="card amber">
         <div>
           <h2>3. Xuất file in ấn / lưu trữ</h2>
@@ -619,20 +614,18 @@
       </div>
     </div>
 
-    <!-- DANH SÁCH PHIẾU VỪA TẠO -->
     <div class="slips-result" id="slipsResultBox">
       <h3>📋 Danh sách phiếu vừa tạo (bấm để tải lẻ từng PDF chuẩn A4):</h3>
       <div class="slip-list" id="slipList"></div>
     </div>
 
-    <!-- NHẬT KÝ HOẠT ĐỘNG -->
     <div class="log-panel" id="logPanel">
       <div class="log-info">▶ Đang khởi tạo kết nối tới hệ thống dữ liệu...</div>
     </div>
     <div class="quick-links" id="quickLinks"></div>
   </div>
 
-  <!-- TAB 2: BÁO CÁO NHIÊN LIỆU (TÍCH HỢP TRỰC TIẾP, KHÔNG IFRAME) -->
+  <!-- TAB 2: BÁO CÁO NHIÊN LIỆU -->
   <div id="paneReport" class="hidden">
     <div class="fr-kpi-grid">
       <div class="fr-kpi-card"><div class="fr-kpi-label">Tồn đầu tháng</div><div class="fr-kpi-val" id="frKpiOpen">-</div></div>
@@ -649,6 +642,7 @@
       <div class="fr-kpi-card"><div class="fr-kpi-label">Tồn cuối tháng</div><div class="fr-kpi-val" id="frKpiClose">-</div></div>
       <div class="fr-kpi-card warn"><div class="fr-kpi-label">Số dòng lệch IFS</div><div class="fr-kpi-val" id="frKpiDiff">0</div></div>
     </div>
+
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <div class="fr-subtabs">
         <button type="button" class="fr-subtab active" id="frTabBtnMatrix" onclick="switchFrSubTab('matrix')">
@@ -715,23 +709,23 @@
     <div id="frPaneDiff" class="hidden">
       <div class="fr-table-wrap">
         <table class="fr-diff-tbl">
-        <thead>
-  <tr>
-    <th>Phương tiện</th>
-    <th>Mã WT</th>
-    <th style="text-align:right;">Tổng</th>
-    <th style="text-align:right;">Xuất IFS</th>
-    <th style="text-align:right;">Chênh lệch</th>
-    <th>Transaction ID</th>
-  </tr>
-        </thead>
+          <thead>
+            <tr>
+              <th>Phương tiện</th>
+              <th>Mã WT</th>
+              <th style="text-align:right;">Tổng</th>
+              <th style="text-align:right;">Xuất IFS</th>
+              <th style="text-align:right;">Chênh lệch</th>
+              <th>Transaction ID</th>
+            </tr>
+          </thead>
           <tbody id="frDiffBody"></tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- TAB 3: TIÊU THỤ NHIÊN LIỆU (MA TRẬN TRỰC TIẾP TỪ GOOGLE SHEET) -->
+  <!-- TAB 3: TIÊU THỤ NHIÊN LIỆU -->
   <div id="paneCons" class="hidden">
     <div class="cons-toolbar">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -802,7 +796,6 @@
     document.getElementById("tabBtnReport").classList.toggle("active", isReport);
     document.getElementById("tabBtnCons").classList.toggle("active", isCons);
 
-    // Giãn 100% màn hình khi xem Tab Báo cáo hoặc Tab Tiêu thụ Nhiên liệu
     document.querySelector(".container").classList.toggle("wide-mode", !isControl);
 
     if (isReport && !reportLoadedOnce) {
@@ -815,7 +808,7 @@
     }
   }
 
-  // ===== TAB 2: BÁO CÁO NHIÊN LIỆU (TÍCH HỢP TRỰC TIẾP, KHÔNG IFRAME) =====
+  // ===== TAB 2: BÁO CÁO NHIÊN LIỆU =====
   function switchFrSubTab(t) {
     document.getElementById("frPaneMatrix").classList.toggle("hidden", t !== "matrix");
     document.getElementById("frPaneDiff").classList.toggle("hidden", t !== "diff");
@@ -852,9 +845,15 @@
 
       FR_DATA = res;
       meta.textContent = `Tháng ${res.monthNum}/${res.year} · ${res.isLocked ? "🔒 Đã chốt sổ" : "🔓 Đang mở"} · Cập nhật: ${res.updatedAt}`;
+
+      const importCostVal = Number(res.kpi.importCost) || 0;
+      const exportCostVal = Number(res.kpi.exportCost ?? res.totalCostAJ) || 0;
+
       document.getElementById("frKpiOpen").textContent = frFmt(res.kpi.openStock) + " L";
       document.getElementById("frKpiImport").textContent = frFmt(res.kpi.importQty) + " L";
+      document.getElementById("frKpiImportCost").textContent = importCostVal > 0 ? frFmt(importCostVal) + " đ" : "";
       document.getElementById("frKpiExport").textContent = frFmt(res.kpi.exportTotal) + " L";
+      document.getElementById("frKpiExportCost").textContent = exportCostVal > 0 ? frFmt(exportCostVal) + " đ" : "";
       document.getElementById("frKpiClose").textContent = frFmt(res.kpi.closeStock) + " L";
       document.getElementById("frKpiDiff").textContent = res.diffs.length;
 
@@ -874,14 +873,6 @@
       document.getElementById("frTblBody").innerHTML =
         `<tr><td colspan="10" style="padding:20px; text-align:center; color:#b91c1c;">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
     }
-      const importCostVal = Number(res.kpi.importCost) || 0;
-      const exportCostVal = Number(res.kpi.exportCost ?? res.totalCostAJ) || 0;
-
-      document.getElementById("frKpiImport").textContent = frFmt(res.kpi.importQty) + " L";
-      document.getElementById("frKpiImportCost").textContent = importCostVal > 0 ? frFmt(importCostVal) + " đ" : "";
-
-      document.getElementById("frKpiExport").textContent = frFmt(res.kpi.exportTotal) + " L";
-      document.getElementById("frKpiExportCost").textContent = exportCostVal > 0 ? frFmt(exportCostVal) + " đ" : "";
   }
 
   function getFrFilteredRows() {
@@ -906,7 +897,6 @@
     for (let d = 1; d <= FR_DATA.daysInMonth; d++) headHtml += `<th>${d}</th>`;
     headHtml += '<th>Thành tiền</th><th>Xuất IFS</th><th>Chênh lệch</th><th style="text-align:left;">Transaction ID</th></tr>';
 
-    // Bổ sung dòng Tổng trong ngày (lấy từ dòng 10 E10:AI10)
     const totals = Array.isArray(FR_DATA.dailyTotals) ? FR_DATA.dailyTotals : [];
     const totalDaySum = totals.reduce((acc, v) => acc + (Number(v) || 0), 0);
     let totalRowHtml = '<tr style="background:#f1f5f9; font-weight:700;">' +
@@ -1069,7 +1059,8 @@
   function filterConsumptionRows() {
     if (consRawData) renderConsumptionTable(consRawData);
   }
-// ===== XUẤT BÁO CÁO GỘP EXCEL (.XLSX): 2 SHEET "Báo cáo nhiên liệu" & "Tiêu thụ nhiên liệu" =====
+
+  // ===== XUẤT BÁO CÁO GỘP EXCEL (.XLSX) =====
   async function exportCombinedReportExcel() {
     if (typeof XLSX === "undefined") {
       alert("Thư viện xuất Excel chưa tải xong. Vui lòng kiểm tra kết nối mạng và thử lại!");
@@ -1085,31 +1076,18 @@
     if (consMeta) consMeta.textContent = "⏳ Đang chuẩn bị dữ liệu xuất Excel...";
 
     try {
-      // 1. Tự động tải dữ liệu Tab 2 (Báo cáo nhiên liệu) nếu chưa có
-      if (!FR_DATA) {
-        await loadFuelReportData();
-      }
-      if (!FR_DATA) {
-        throw new Error("Không tải được dữ liệu Báo cáo nhiên liệu (Tab 2).");
-      }
+      if (!FR_DATA) await loadFuelReportData();
+      if (!FR_DATA) throw new Error("Không tải được dữ liệu Báo cáo nhiên liệu (Tab 2).");
 
-      // 2. Tự động tải dữ liệu Tab 3 (Tiêu thụ nhiên liệu) nếu chưa có
       if (!consRawData) {
         const sel = document.getElementById("consSheetSelect");
-        if (!sel || sel.options.length === 0) {
-          await initConsumptionTab();
-        } else {
-          await loadConsumptionMatrix();
-        }
+        if (!sel || sel.options.length === 0) await initConsumptionTab();
+        else await loadConsumptionMatrix();
       }
-      if (!consRawData) {
-        throw new Error("Không tải được dữ liệu Tiêu thụ nhiên liệu (Tab 3).");
-      }
+      if (!consRawData) throw new Error("Không tải được dữ liệu Tiêu thụ nhiên liệu (Tab 3).");
 
-      // 3. Tạo Workbook Excel mới
       const wb = XLSX.utils.book_new();
 
-      // --- Sheet 1: "Báo cáo nhiên liệu" ---
       const aoaFr = [];
       const frHeader = ["STT", "Phương tiện", "WT", "Tổng"];
       for (let d = 1; d <= FR_DATA.daysInMonth; d++) frHeader.push(d);
@@ -1136,7 +1114,6 @@
       const wsFr = XLSX.utils.aoa_to_sheet(aoaFr);
       XLSX.utils.book_append_sheet(wb, wsFr, "Báo cáo nhiên liệu");
 
-      // --- Sheet 2: "Tiêu thụ nhiên liệu" ---
       const aoaCons = [];
       const consHeader = ["STT", "Phương tiện", "Chỉ số"];
       (consRawData.dates || []).forEach(d => consHeader.push(d || ""));
@@ -1157,10 +1134,8 @@
       const wsCons = XLSX.utils.aoa_to_sheet(aoaCons);
       XLSX.utils.book_append_sheet(wb, wsCons, "Tiêu thụ nhiên liệu");
 
-      // 4. Xuất file Excel tải về máy
       const mLabel = FR_DATA.monthNum ? `T${FR_DATA.monthNum}_${FR_DATA.year || ""}` : "HHIT";
-      const fileName = `Bao_Cao_Nhien_Lieu_HHIT_${mLabel}.xlsx`;
-      XLSX.writeFile(wb, fileName);
+      XLSX.writeFile(wb, `Bao_Cao_Nhien_Lieu_HHIT_${mLabel}.xlsx`);
 
       if (frMeta) frMeta.textContent = oldFrText;
       if (consMeta) consMeta.textContent = oldConsText;
@@ -1170,18 +1145,19 @@
       alert("Lỗi khi xuất báo cáo Excel: " + err.message);
     }
   }
+
   // ===== TAB 1: ĐIỀU KHIỂN & LẬP PHIẾU =====
   const ACTION_PROGRESS_STEPS = {
     sync: [
       { sec: 0,  text: "Đang kết nối tới Google Apps Script & kiểm tra phiên iGas..." },
       { sec: 3,  text: "Đang tải lịch sử bơm (GetOrderHistory) & phiếu yêu cầu (GetOrderCards) từ iGas..." },
       { sec: 8,  text: "Đang lọc chống trùng cột D (iGas_His) & cột B (iGas_Order)..." },
-      { sec: 14, text: "Đang đẩy các lượt bơm mới (từ 22/12/2026) sang AppSheet Trụ 1 & Trụ 2..." },
+      { sec: 14, text: "Đang đẩy các lượt bơm mới sang AppSheet Trụ 1 & Trụ 2..." },
       { sec: 25, text: "Dữ liệu lớn — đang hoàn tất ghi bảng tính và đồng bộ AppSheet..." }
     ],
     push_his: [
       { sec: 0,  text: "Đang kết nối tới Google Sheet & đọc dữ liệu iGas_His..." },
-      { sec: 3,  text: "Đang lọc các lượt bơm từ 22/12/2026 & đối chiếu chống trùng..." },
+      { sec: 3,  text: "Đang lọc các dòng chưa đánh dấu cột M & đối chiếu chống trùng..." },
       { sec: 8,  text: "Đang phân tách Trụ 1 / Trụ 2 theo thứ tự từ dưới lên..." },
       { sec: 15, text: "Đang gửi từng lô dữ liệu qua API AppSheet (vui lòng giữ nguyên trang)..." },
       { sec: 35, text: "AppSheet đang xử lý hàng đợi nhiều dòng — hệ thống vẫn đang chạy bình thường..." }
@@ -1217,7 +1193,6 @@
     callApi("status", {}, true);
   });
 
-  // Lắng nghe kết quả trả về từ Extension IFS Cloud trên trình duyệt
   window.addEventListener("message", (event) => {
     if (event.source !== window || !event.data || event.data.type !== "HHIT_IFS_SYNC_RESULT") return;
     stopLiveProgress();
