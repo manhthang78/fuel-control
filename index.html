@@ -37,7 +37,7 @@
       margin: 0;
       padding: 16px 14px 28px;
     }
-
+    .fr-kpi-sub { font-size: 12px; font-weight: 600; color: #0f766e; margin-top: 3px; }
     .container { width: 100%; max-width: 1120px; margin: 0 auto; transition: max-width 0.2s ease; }
     .container.wide-mode { max-width: 100% !important; padding-left: 8px; padding-right: 8px; }
     
@@ -636,12 +636,19 @@
   <div id="paneReport" class="hidden">
     <div class="fr-kpi-grid">
       <div class="fr-kpi-card"><div class="fr-kpi-label">Tồn đầu tháng</div><div class="fr-kpi-val" id="frKpiOpen">-</div></div>
-      <div class="fr-kpi-card"><div class="fr-kpi-label">Nhập trong tháng</div><div class="fr-kpi-val" id="frKpiImport">-</div></div>
-      <div class="fr-kpi-card"><div class="fr-kpi-label">Tổng xuất xe</div><div class="fr-kpi-val" id="frKpiExport">-</div></div>
+      <div class="fr-kpi-card">
+        <div class="fr-kpi-label">Nhập trong tháng</div>
+        <div class="fr-kpi-val" id="frKpiImport">-</div>
+        <div class="fr-kpi-sub" id="frKpiImportCost"></div>
+      </div>
+      <div class="fr-kpi-card">
+        <div class="fr-kpi-label">Tổng xuất</div>
+        <div class="fr-kpi-val" id="frKpiExport">-</div>
+        <div class="fr-kpi-sub" id="frKpiExportCost"></div>
+      </div>
       <div class="fr-kpi-card"><div class="fr-kpi-label">Tồn cuối tháng</div><div class="fr-kpi-val" id="frKpiClose">-</div></div>
       <div class="fr-kpi-card warn"><div class="fr-kpi-label">Số dòng lệch IFS</div><div class="fr-kpi-val" id="frKpiDiff">0</div></div>
     </div>
-
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <div class="fr-subtabs">
         <button type="button" class="fr-subtab active" id="frTabBtnMatrix" onclick="switchFrSubTab('matrix')">
@@ -712,7 +719,7 @@
   <tr>
     <th>Phương tiện</th>
     <th>Mã WT</th>
-    <th style="text-align:right;">Tổng iGas</th>
+    <th style="text-align:right;">Tổng</th>
     <th style="text-align:right;">Xuất IFS</th>
     <th style="text-align:right;">Chênh lệch</th>
     <th>Transaction ID</th>
