@@ -492,6 +492,15 @@
     .cons-tbl thead .c-veh { z-index: 16; background: #0f4c81; }
     .cons-tbl tr.total-row .c-veh { z-index: 15; background: #dcfce7; }
     .cons-tbl td.wt-wrap { white-space: normal !important; max-width: 130px; word-break: break-word; font-size: 10.5px; text-align: center; }
+    /* Đổi màu nền riêng cho từng dòng chỉ số ở Tab 3 (Lít giữ nguyên màu trắng) */
+    .cons-tbl tr.row-gio td { background: #eff6ff; color: #1e3a8a; }        /* Xanh dương nhạt */
+    .cons-tbl tr.row-km td  { background: #fefce8; color: #854d0e; }        /* Vàng kem nhạt */
+    .cons-tbl tr.row-wt td  { background: #f3e8ff; color: #6b21a8; }        /* Tím nhạt */
+
+    /* Đảm bảo cột Phương tiện (đang neo sticky) và cột Chỉ số đồng bộ đúng màu dòng */
+    .cons-tbl tr.row-gio .c-veh, .cons-tbl tr.row-gio .c-lbl { background: #eff6ff; }
+    .cons-tbl tr.row-km  .c-veh, .cons-tbl tr.row-km  .c-lbl { background: #fefce8; }
+    .cons-tbl tr.row-wt  .c-veh, .cons-tbl tr.row-wt  .c-lbl { background: #f3e8ff; }
   </style>
 </head>
 <body>
@@ -1366,7 +1375,14 @@
       if (veh) lastVeh = veh;
       if (keyword && !lastVeh.toLowerCase().includes(keyword)) return;
 
-      const isWt = String(r[2] || "").toLowerCase().includes("wt");
+      const lbl = String(r[2] || "").trim().toLowerCase();
+      const isWt = lbl.includes("wt");
+      let rowCls = "";
+      if (isWt) rowCls = "row-wt";
+      else if (lbl.includes("giờ") || lbl.includes("gio")) rowCls = "row-gio";
+      else if (lbl.includes("km")) rowCls = "row-km";
+
+      b += `<tr class="${rowCls}"><td class="c-stt">${r[0] || ""}</td><td class="c-veh">${r[1] || ""}</td><td class="c-lbl">${r[2] || ""}</td>`;
       b += `<tr><td class="c-stt">${r[0] || ""}</td><td class="c-veh">${r[1] || ""}</td><td class="c-lbl">${r[2] || ""}</td>`;
       for (let c = 3; c < 34; c++) b += `<td class="${isWt ? "wt-wrap" : ""}">${r[c] || ""}</td>`;
       b += `</tr>`;
