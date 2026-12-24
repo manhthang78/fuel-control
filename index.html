@@ -686,6 +686,12 @@
           <label for="frInpSearch">Tìm xe / WT</label>
           <input type="text" id="frInpSearch" placeholder="VD: TT01, WT118..." oninput="renderFrAll()">
         </div>
+        <div style="display:flex; align-items:center; gap:6px; padding-bottom:6px;">
+          <input type="checkbox" id="frChkHideZero" onchange="renderFrAll()" style="width:auto; cursor:pointer;">
+          <label for="frChkHideZero" style="margin:0; cursor:pointer; font-size:13px; color:#0f172a;">
+            Ẩn xe không phát sinh
+          </label>
+        </div>
         <div id="frDayWrap" class="hidden">
           <label for="frSelDay">Xem ngày</label>
           <select id="frSelDay" onchange="renderFrCards()"></select>
@@ -902,10 +908,19 @@ async function syncFuelReportNow() {
   function getFrFilteredRows() {
     if (!FR_DATA) return [];
     const q = (document.getElementById("frInpSearch").value || "").trim().toLowerCase();
-    if (!q) return FR_DATA.rows;
-    return FR_DATA.rows.filter(r =>
-      r.name.toLowerCase().includes(q) || r.wt.toLowerCase().includes(q)
-    );
+    const hideZero = document.getElementById("frChkHideZero")?.checked || false;
+
+    return FR_DATA.rows.filter(r => {
+      if (q && !r.name.toLowerCase().includes(q) && !r.wt.toLowerCase().includes(q)) {
+        return false;
+      }
+      if (hideZero) {
+        const hasTotal = Number(r.totalD) > 0;
+        const hasIfs = r.ifsQtyAK !== "" && Number(r.ifsQtyAK) > 0;
+        if (!hasTotal && !hasIfs) return false;
+      }
+      return true;
+    });
   }
 
   function renderFrAll() {
@@ -917,6 +932,8 @@ async function syncFuelReportNow() {
 
   function renderFrGrid() {
     const rows = getFrFilteredRows();
+    const hideZero = document.getElementById("frChkHideZero")?.checked || false;
+
     let headHtml = '<tr><th class="fr-sc1">STT</th><th class="fr-sc2">Phương tiện</th><th class="fr-sc3">WT</th><th class="fr-sc4">Tổng ngày</th>';
     for (let d = 1; d <= FR_DATA.daysInMonth; d++) headHtml += `<th>${d}</th>`;
     headHtml += '<th>Thành tiền</th><th>Xuất IFS</th><th>Chênh lệch</th><th style="text-align:left;">Transaction ID</th></tr>';
@@ -940,11 +957,12 @@ async function syncFuelReportNow() {
 
     document.getElementById("frTblHead").innerHTML = headHtml + totalRowHtml;
 
-    const bodyHtml = rows.map(r => {
+    const bodyHtml = rows.map((r, idx) => {
+      const displayStt = hideZero ? (idx + 1) : r.stt;
       const diffCls = r.isDiff ? "fr-diff-cell" : "";
       const dayTds = r.days.map(v => `<td>${v === "" ? "" : frFmt(v)}</td>`).join("");
       return `<tr>
-        <td class="fr-sc1">${r.stt}</td>
+        <td class="fr-sc1">${displayStt}</td>
         <td class="fr-sc2">${r.name}</td>
         <td class="fr-sc3">${r.wt}</td>
         <td class="fr-sc4">${frFmt(r.totalD)}</td>
