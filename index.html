@@ -1011,7 +1011,12 @@
     const rows = getFrFilteredRows();
 
     let headHtml = '<tr><th class="fr-sc1">STT</th><th class="fr-sc2">Phương tiện</th><th class="fr-sc3">WT</th><th class="fr-sc4">Tổng ngày</th>';
-    for (let d = 1; d <= FR_DATA.daysInMonth; d++) headHtml += `<th>${d}</th>`;
+    for (let d = 1; d <= FR_DATA.daysInMonth; d++) {
+      const dow = new Date(FR_DATA.year, FR_DATA.monthNum - 1, d).getDay(); // 0 = CN, 6 = T7
+      const isWeekend = (dow === 0 || dow === 6);
+      const style = isWeekend ? ' style="background:#fee2e2 !important; color:#dc2626 !important;"' : '';
+      headHtml += `<th${style}>${d}</th>`;
+    }
     headHtml += '<th>Thành tiền</th><th>Xuất IFS</th><th>Chênh lệch</th><th style="text-align:left;">Transaction ID</th></tr>';
 
     const totals = Array.isArray(FR_DATA.dailyTotals) ? FR_DATA.dailyTotals : [];
