@@ -971,7 +971,7 @@
   let FD_CHART_PIE = null;
   let FD_CHART_VEH = null;
 
-  const frFmt = (n) => (n === "" || n === null || n === undefined) ? "" : Number(n).toLocaleString("vi-VN");
+  const frFmt = (n) => (n === "" || n === null || n === undefined) ? "" : Math.round(Number(n)).toLocaleString("vi-VN");
 
   function getSavedDefaultPeriod() {
     try {
@@ -1117,9 +1117,9 @@
 
       document.getElementById("frKpiOpen").textContent = frFmt(res.kpi.openStock) + " L";
       document.getElementById("frKpiImport").textContent = frFmt(res.kpi.importQty) + " L";
-      document.getElementById("frKpiImportCost").textContent = importCostVal > 0 ? frFmt(importCostVal) + " đ" : "";
+      document.getElementById("frKpiImportCost").textContent = importCostVal > 0 ? frFmtMoney(importCostVal) + " đ" : "";
       document.getElementById("frKpiExport").textContent = frFmt(res.kpi.exportTotal) + " L";
-      document.getElementById("frKpiExportCost").textContent = exportCostVal > 0 ? frFmt(exportCostVal) + " đ" : "";
+      document.getElementById("frKpiExportCost").textContent = exportCostVal > 0 ? frFmtMoney(exportCostVal) + " đ" : "";
       document.getElementById("frKpiClose").textContent = frFmt(res.kpi.closeStock) + " L";
       document.getElementById("frKpiDiff").textContent = res.diffs.length;
 
@@ -1209,7 +1209,7 @@
     const totalCostAJ = Number(FR_DATA.totalCostAJ) ||
       (FR_DATA.rows || []).reduce((acc, r) => acc + (Number(r.costAJ) || 0), 0);
 
-    totalRowHtml += `<th style="background:#f1f5f9 !important; text-align:right !important; color:#0f4c81;">${totalCostAJ > 0 ? frFmt(totalCostAJ) : ""}</th>` +
+    totalRowHtml += `<th style="background:#f1f5f9 !important; text-align:right !important; color:#0f4c81;">${totalCostAJ > 0 ? frFmtMoney(totalCostAJ) : ""}</th>` +
       '<th colspan="3" style="background:#f1f5f9 !important;"></th></tr>';
 
     document.getElementById("frTblHead").innerHTML = headHtml + totalRowHtml;
@@ -1224,7 +1224,7 @@
         <td class="fr-sc3">${r.wt}</td>
         <td class="fr-sc4">${frFmt(r.totalD)}</td>
         ${dayTds}
-        <td>${r.costAJ ? frFmt(r.costAJ) : ""}</td>
+        <td>${r.costAJ ? frFmtMoney(r.costAJ) : ""}</td>
         <td class="${diffCls}">${r.ifsQtyAK === "" ? "" : frFmt(r.ifsQtyAK)}</td>
         <td class="${diffCls}">${r.diffAL === "" ? "" : frFmt(r.diffAL)}</td>
         <td style="text-align:left; font-size:11px; color:#475569;">${r.txIdsAM}</td>
