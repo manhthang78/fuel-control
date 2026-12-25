@@ -698,11 +698,11 @@
         <button type="button" class="fr-subtab active" id="frTabBtnMatrix" onclick="switchFrSubTab('matrix')">
           1. Báo Cáo Chi Tiết
         </button>
-        <button type="button" class="fr-subtab" id="frTabBtnDiff" onclick="switchFrSubTab('diff')">
-          2. Đối Chiếu Lệch IFS <span id="frDiffBadge" class="fr-pill hidden">0</span>
-        </button>
         <button type="button" class="fr-subtab" id="frTabBtnDash" onclick="switchFrSubTab('dashboard')">
-          3. Biểu Đồ Tổng Hợp (Năm)
+          2. Biểu Đồ Tổng Hợp (Năm)
+        </button>
+        <button type="button" class="fr-subtab role-operator" id="frTabBtnDiff" onclick="switchFrSubTab('diff')">
+          3. Đối Chiếu Lệch IFS <span id="frDiffBadge" class="fr-pill hidden">0</span>
         </button>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -931,6 +931,9 @@
       if (st)  st.textContent = "";
       if (!document.getElementById("paneControl").classList.contains("hidden")) {
         switchMainTab("report");
+      }
+      if (!document.getElementById("frPaneDiff").classList.contains("hidden")) {
+        switchFrSubTab("matrix");
       }
     }
   }
