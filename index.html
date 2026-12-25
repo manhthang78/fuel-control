@@ -542,6 +542,7 @@
     .cons-tbl tr.row-gio .c-veh, .cons-tbl tr.row-gio .c-lbl { background: #eff6ff; }
     .cons-tbl tr.row-km  .c-veh, .cons-tbl tr.row-km  .c-lbl { background: #fefce8; }
     .cons-tbl tr.row-wt  .c-veh, .cons-tbl tr.row-wt  .c-lbl { background: #f3e8ff; }
+    .fr-changed { box-shadow: inset 0 0 0 2px #f97316 !important; }
   </style>
 </head>
 <body>
@@ -1106,7 +1107,12 @@
     renderFrAll();
   }
 
+  // Ô vừa thay đổi ở lần đồng bộ gần nhất (chỉ giữ trong bộ nhớ, mất khi tải lại)
+  let FR_CHANGED = new Set();
+  const frChangedCls = (name, day) => FR_CHANGED.has(`${name}|${day}`) ? "fr-changed" : "";
+
   async function loadFuelReportData() {
+    FR_CHANGED = new Set();
     const monthName = document.getElementById("frSelMonth").value;
     const year = Number(document.getElementById("frSelYear")?.value) || 2026;
     const meta = document.getElementById("frMetaText");
@@ -1171,7 +1177,12 @@
       if (!res.ok) throw new Error(res.message || "Lỗi đồng bộ dữ liệu.");
       alert(res.message || "Hoàn tất!");
       FD_DATA = null;
-      loadFuelReportData();
+      await loadFuelReportData();
+      // Chỉ đánh dấu nếu bảng đang hiển thị đúng tháng/năm vừa đồng bộ
+      if (FR_DATA && FR_DATA.monthName === monthName && FR_DATA.year === year) {
+        FR_CHANGED = new Set((res.changedCells || []).map(c => `${c.name}|${c.day}`));
+        renderFrAll();
+      }
     } catch (err) {
       meta.textContent = "❌ Lỗi: " + err.message;
       alert("Lỗi cập nhật: " + err.message);
@@ -1231,7 +1242,7 @@
     const bodyHtml = rows.map((r, idx) => {
       const displayStt = idx + 1;
       const diffCls = r.isDiff ? "fr-diff-cell" : "";
-      const dayTds = r.days.map(v => `<td>${v === "" ? "" : frFmt(v)}</td>`).join("");
+      const dayTds = r.days.map((v, d) => `<td class="${frChangedCls(r.name, d)}">${v === "" ? "" : frFmt(v)}</td>`).join("");
       return `<tr>
         <td class="fr-sc1">${displayStt}</td>
         <td class="fr-sc2">${r.name}</td>
@@ -1255,7 +1266,7 @@
     const html = list.map(r => `
       <div class="fr-day-row">
         <div><strong>${r.name}</strong> <span style="color:#64748b; font-size:12px;">(${r.wt || "Chưa có WT"})</span></div>
-        <span class="fr-chip">${frFmt(r.days[dIdx])} L</span>
+        <span class="fr-chip ${frChangedCls(r.name, dIdx)}">${frFmt(r.days[dIdx])} L</span>
       </div>
     `).join("");
     document.getElementById("frCardsBox").innerHTML =
