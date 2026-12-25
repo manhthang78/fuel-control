@@ -972,6 +972,7 @@
   let FD_CHART_VEH = null;
 
   const frFmt = (n) => (n === "" || n === null || n === undefined) ? "" : Math.round(Number(n)).toLocaleString("vi-VN");
+  const frFmtMoney = frFmt;
 
   function getSavedDefaultPeriod() {
     try {
