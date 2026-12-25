@@ -984,11 +984,8 @@
     return Number(s);
   };
 
-  const frFmt = (n) => {
-    const num = frParseNum(n);
-    return isNaN(num) ? "" : Math.round(num).toLocaleString("vi-VN");
-  };
-  const frFmtMoney = frFmt;
+  const frFmt = (n) => (n === "" || n === null || n === undefined) ? "" : Number(n).toLocaleString("vi-VN");
+  const frFmtMoney = (n) => (n === "" || n === null || n === undefined) ? "" : Math.round(Number(n)).toLocaleString("vi-VN");
 
   function getSavedDefaultPeriod() {
     try {
