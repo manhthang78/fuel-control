@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HHIT — Hệ thống báo cáo Nhiên liệu & Phiếu Yêu cầu</title>
+  <title>HHIT — Báo cáo Nhiên liệu & Phiếu Yêu cầu</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230f4c81'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23bg)' stroke='%23f59e0b' stroke-width='3.5'/%3E%3Cpath d='M10 14h44' stroke='%2338bdf8' stroke-width='2.5' stroke-linecap='round' opacity='0.65'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Arial Black, Segoe UI, Impact, sans-serif' font-weight='900' font-size='31' letter-spacing='-1.5' fill='%23ffffff'%3EFR%3C/text%3E%3Ccircle cx='51' cy='15' r='4' fill='%23f59e0b'/%3E%3C/svg%3E">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -56,6 +56,12 @@
     }
     .header h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
     .header p { margin: 4px 0 0 0; font-size: 12.5px; opacity: 0.88; }
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
     .badge {
       background: rgba(255,255,255,0.16);
       border: 1px solid rgba(255,255,255,0.25);
@@ -64,6 +70,38 @@
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
+    }
+    .pin-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pin-box input {
+      width: 110px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 12px;
+      outline: none;
+    }
+    .pin-box input::placeholder { color: rgba(255,255,255,0.75); }
+    .pin-box button {
+      width: auto;
+      margin: 0;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .pin-box button:hover { background: #fbbf24; }
+    .pin-status {
+      font-size: 11px;
+      color: #fde68a;
+      font-weight: 600;
     }
 
     /* NAV TABS */
@@ -495,9 +533,9 @@
     .cons-tbl td.wt-wrap { white-space: normal !important; max-width: 130px; word-break: break-word; font-size: 10.5px; text-align: center; }
 
     /* Đổi màu nền riêng cho từng dòng chỉ số ở Tab 3 (Lít giữ nguyên màu trắng) */
-    .cons-tbl tr.row-gio td { background: #eff6ff; color: #1e3a8a; }        /* Xanh dương nhạt */
-    .cons-tbl tr.row-km td  { background: #fefce8; color: #854d0e; }        /* Vàng kem nhạt */
-    .cons-tbl tr.row-wt td  { background: #f3e8ff; color: #6b21a8; }        /* Tím nhạt */
+    .cons-tbl tr.row-gio td { background: #eff6ff; color: #1e3a8a; }
+    .cons-tbl tr.row-km td  { background: #fefce8; color: #854d0e; }
+    .cons-tbl tr.row-wt td  { background: #f3e8ff; color: #6b21a8; }
 
     /* Đảm bảo cột Phương tiện (đang neo sticky) và cột Chỉ số đồng bộ đúng màu dòng */
     .cons-tbl tr.row-gio .c-veh, .cons-tbl tr.row-gio .c-lbl { background: #eff6ff; }
@@ -511,16 +549,23 @@
   <!-- HEADER -->
   <div class="header">
     <div>
-      <h1>⛽ HỆ THỐNG BÁO CÁO NHIÊN LIỆU &amp; PHIẾU YÊU CẦU — HHIT</h1>
-      <p>Đồng bộ iGas • AppSheet Trụ 1 &amp; Trụ 2 • IFS Cloud (Inv_Trans) • Tự động lập phiếu Ops &amp; AM • Báo cáo Nhiên liệu</p>
+      <h1>⛽ BÁO CÁO NHIÊN LIỆU &amp; PHIẾU YÊU CẦU</h1>
+      <p>Đồng bộ iGas • AppSheet • IFS Cloud • Tự động lập phiếu Ops &amp; AM • Báo cáo Nhiên liệu</p>
     </div>
-    <div class="badge" id="connBadge">Đang kết nối hệ thống...</div>
+    <div class="header-right">
+      <div class="badge" id="connBadge">Đang kết nối hệ thống...</div>
+      <div class="pin-box">
+        <input type="password" id="adminPinInput" placeholder="Nhập PIN..." onkeydown="if(event.key==='Enter') unlockByPin()">
+        <button type="button" id="adminPinBtn" onclick="togglePin()">Mở khóa</button>
+      </div>
+      <span class="pin-status" id="adminPinStatus"></span>
+    </div>
   </div>
 
   <!-- THANH TAB ĐIỀU HƯỚNG -->
   <div class="nav-bar">
     <div class="nav-tabs">
-      <button class="nav-tab active" id="tabBtnControl" onclick="switchMainTab('control')">
+      <button class="nav-tab active role-operator" id="tabBtnControl" onclick="switchMainTab('control')">
         ⚙️ Đồng bộ &amp; Lập phiếu
       </button>
       <button class="nav-tab" id="tabBtnReport" onclick="switchMainTab('report')">
@@ -611,7 +656,7 @@
     <div class="log-panel" id="logPanel">
       <div class="log-info">▶ Đang khởi tạo kết nối tới hệ thống dữ liệu...</div>
     </div>
-    <div class="quick-links" id="quickLinks"></div>
+    <div class="quick-links role-admin" id="quickLinks"></div>
   </div>
 
   <!-- TAB 2: BÁO CÁO NHIÊN LIỆU -->
@@ -646,13 +691,13 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span id="frMetaText" style="font-size:12px; color:#64748b;"></span>
-        <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#15803d; color:#fff; border-color:#15803d;" onclick="syncFuelReportNow()">
+        <button type="button" class="nav-link-btn role-operator" style="width:auto; margin:0; background:#15803d; color:#fff; border-color:#15803d;" onclick="syncFuelReportNow()">
           ⚡ Cập nhật
         </button>
         <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#0f766e; color:#fff; border-color:#0f766e;" onclick="exportCombinedReportExcel()">
           📥 Xuất báo cáo (Excel)
         </button>
-        <a class="nav-link-btn" id="openFuelSheetLink" href="#" target="_blank" style="background:#0f4c81; color:#fff; border-color:#0f4c81;">
+        <a class="nav-link-btn role-admin" id="openFuelSheetLink" href="#" target="_blank" style="background:#0f4c81; color:#fff; border-color:#0f4c81;">
           📑 Mở Google Sheet báo cáo
         </a>
         <button type="button" class="nav-link-btn" style="width:auto; margin:0;" onclick="loadFuelReportData()">
@@ -801,13 +846,13 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span id="consUpdated" style="font-size:12px; color:#64748b;"></span>
-        <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#15803d; color:#fff; border-color:#15803d;" onclick="syncConsumptionNow()">
+        <button type="button" class="nav-link-btn role-operator" style="width:auto; margin:0; background:#15803d; color:#fff; border-color:#15803d;" onclick="syncConsumptionNow()">
           ⚡ Cập nhật
         </button>
         <button type="button" class="nav-link-btn" style="width:auto; margin:0; background:#0f766e; color:#fff; border-color:#0f766e;" onclick="exportCombinedReportExcel()">
           📥 Xuất báo cáo (Excel)
         </button>
-        <a class="nav-link-btn" id="openConsSheetLink" href="https://docs.google.com/spreadsheets/d/1IdNjlVyweCcrExWDceWWBi6NZc_g2MJ-QZ2S-4bDPO4/edit?gid=108074328#gid=108074328" target="_blank" style="background:#0f4c81; color:#fff; border-color:#0f4c81;">
+        <a class="nav-link-btn role-admin" id="openConsSheetLink" href="https://docs.google.com/spreadsheets/d/1IdNjlVyweCcrExWDceWWBi6NZc_g2MJ-QZ2S-4bDPO4/edit?gid=108074328#gid=108074328" target="_blank" style="background:#0f4c81; color:#fff; border-color:#0f4c81;">
           📑 Mở Google Sheet tiêu thụ
         </a>
         <button type="button" class="nav-link-btn" style="width:auto; margin:0;" onclick="loadConsumptionMatrix()">
@@ -830,6 +875,74 @@
 <script>
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx-mYaGCc9Ki2l33CaOgoLzOfvH78E1zbvCCXdDz_3kuHh620cP1t-hTbb8-GNtTv5uUA/exec";
   const GAS_API_TOKEN  = "HHIT_FUEL_2026";
+
+  // ===== CẤU HÌNH PHÂN QUYỀN PIN (3 CẤP) =====
+  const PIN_OPERATOR = "5656"; // Hiện cả 3 Tab + nút Cập nhật, ẩn Mở Google Sheet
+  const PIN_ADMIN    = "8578"; // Hiện đầy đủ toàn bộ chức năng
+  let currentRole = sessionStorage.getItem("hhit_pin_role") || "guest";
+
+  function applyRoleAccess() {
+    const canOperate = (currentRole === "operator" || currentRole === "admin");
+    const isAdmin    = (currentRole === "admin");
+
+    document.querySelectorAll(".role-operator").forEach(el => {
+      el.classList.toggle("hidden", !canOperate);
+    });
+    document.querySelectorAll(".role-admin").forEach(el => {
+      el.classList.toggle("hidden", !isAdmin);
+    });
+
+    const inp = document.getElementById("adminPinInput");
+    const btn = document.getElementById("adminPinBtn");
+    const st  = document.getElementById("adminPinStatus");
+
+    if (currentRole === "admin") {
+      if (inp) { inp.value = ""; inp.classList.add("hidden"); }
+      if (btn) btn.textContent = "Khóa lại";
+      if (st)  st.textContent = "🔓 Toàn quyền (8578)";
+    } else if (currentRole === "operator") {
+      if (inp) { inp.value = ""; inp.classList.add("hidden"); }
+      if (btn) btn.textContent = "Khóa lại";
+      if (st)  st.textContent = "🔓 Vận hành (5656)";
+    } else {
+      if (inp) inp.classList.remove("hidden");
+      if (btn) btn.textContent = "Mở khóa";
+      if (st)  st.textContent = "";
+      // Chưa nhập PIN mà đang ở Tab 1 -> tự chuyển sang Tab 2
+      if (!document.getElementById("paneControl").classList.contains("hidden")) {
+        switchMainTab("report");
+      }
+    }
+  }
+
+  function unlockByPin() {
+    const inp = document.getElementById("adminPinInput");
+    const val = (inp.value || "").trim();
+
+    if (val === PIN_ADMIN) {
+      currentRole = "admin";
+      sessionStorage.setItem("hhit_pin_role", "admin");
+      applyRoleAccess();
+    } else if (val === PIN_OPERATOR) {
+      currentRole = "operator";
+      sessionStorage.setItem("hhit_pin_role", "operator");
+      applyRoleAccess();
+    } else {
+      alert("Mã PIN không đúng!");
+      inp.focus();
+      inp.select();
+    }
+  }
+
+  function togglePin() {
+    if (currentRole !== "guest") {
+      currentRole = "guest";
+      sessionStorage.removeItem("hhit_pin_role");
+      applyRoleAccess();
+    } else {
+      unlockByPin();
+    }
+  }
 
   const FUEL_REPORT_URL = "https://script.google.com/macros/s/AKfycbwaaDKFEv33CTMNTpNvsHz7E0L16W2AY4-ch4yFvNeZWQCw6WhqITnFgXrtF5zC-8Rg/exec";
   const FUEL_REPORT_SHEET_URL = "https://docs.google.com/spreadsheets/d/17al7P8xF_R25H3Hpx0Az1WCdsDqfBgebGHBxZ_yy-3g/edit";
@@ -1031,7 +1144,7 @@
     const col3Label = (FR_DATA.woHeader || 'WT').replace(/;/g, ';<br>');
     let headHtml = `<tr><th class="fr-sc1">STT</th><th class="fr-sc2">Phương tiện</th><th class="fr-sc3">${col3Label}</th><th class="fr-sc4">Tổng ngày</th>`;
     for (let d = 1; d <= FR_DATA.daysInMonth; d++) {
-      const dow = new Date(FR_DATA.year, FR_DATA.monthNum - 1, d).getDay(); // 0 = CN, 6 = T7
+      const dow = new Date(FR_DATA.year, FR_DATA.monthNum - 1, d).getDay();
       const isWeekend = (dow === 0 || dow === 6);
       const style = isWeekend ? ' style="background:#fee2e2 !important; color:#dc2626 !important;"' : '';
       headHtml += `<th${style}>${d}</th>`;
@@ -1511,6 +1624,7 @@
     document.getElementById("openFuelSheetLink").href = FUEL_REPORT_SHEET_URL;
     loadAvailableYears();
     callApi("status", {}, true);
+    applyRoleAccess();
   });
 
   window.addEventListener("message", (event) => {
